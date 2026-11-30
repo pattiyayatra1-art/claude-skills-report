@@ -7,8 +7,8 @@ const { applyTheme } = require("/root/.claude/skills/synced/ecdf4cc6-c971-413a-b
 
 const THEME = {
   name: "Template 1 - Light Photo",
-  headFontFace: "Tahoma",
-  bodyFontFace: "Tahoma",
+  headFontFace: "Prompt",
+  bodyFontFace: "Sarabun",
   colors: {
     dk1: "1B2A2F", lt1: "FFFFFF", dk2: "0B4F4A", lt2: "EAF1EF",
     accent1: "0B4F4A", accent2: "F2A33A", accent3: "2E8B7F",
@@ -50,16 +50,16 @@ pres.defineSlideMaster({
     { placeholder: { options: { name: "subtitle", type: "body", x: 7.7, y: 5.2, w: 4.9, h: 1.2, fontSize: 18, color: C.background1, valign: "top", align: "left", margin: 0 }, text: "" } },
   ],
 });
-pres.defineSlideMaster({
-  title: "CONTENT", background: { color: "FFFFFF" },
+["CONTENT", "CONTENT2"].forEach((nm, k) => pres.defineSlideMaster({
+  title: nm, background: { path: IMG(k ? "bg_b" : "bg_a") },
   slideNumber: sn,
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: M, y: 0.45, w: W - 2 * M, h: 0.9, fontSize: 36, bold: true, color: C.text2, valign: "middle", align: "left", margin: 0 }, text: "" } },
     footer(C.text2),
   ],
-});
+}));
 pres.defineSlideMaster({
-  title: "HALF", background: { color: "FFFFFF" },
+  title: "HALF", background: { path: IMG("bg_a") },
   slideNumber: { x: M + 5.3, y: 6.95, w: 0.6, h: 0.3, fontSize: 10, color: C.text2, align: "right" },
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: M, y: 0.8, w: 5.9, h: 1.7, fontSize: 36, bold: true, color: C.text2, valign: "top", align: "left", margin: 0 }, text: "" } },
@@ -74,6 +74,10 @@ pres.defineSlideMaster({
   ],
 });
 
+
+// two-tone title: first part dark teal, second part lighter teal (or amber on dark)
+const TT = (a, b, c2) => [{ text: a }, { text: b, options: { color: c2 || C.accent3 } }];
+
 // helper: full-bleed photo + tint overlay
 function photo(slide, name, x, y, w, h, alt) {
   slide.addImage({ path: IMG(name), x, y, w, h, sizing: { type: "cover", w, h }, altText: alt, objectName: "Photo " + alt });
@@ -81,12 +85,12 @@ function photo(slide, name, x, y, w, h, alt) {
 
 // helper: decorative corner shapes on content slides (added first, so they sit behind everything)
 function deco(slide) {
-  slide.addShape(pres.ShapeType.ellipse, { x: W - 2.0, y: -1.5, w: 3.6, h: 3.6, fill: { color: C.accent4, transparency: 82 }, line: { type: "none" }, objectName: "Deco circle large" });
   slide.addShape(pres.ShapeType.ellipse, { x: W - 1.15, y: -0.55, w: 1.6, h: 1.6, fill: { color: C.accent2, transparency: 25 }, line: { type: "none" }, objectName: "Deco circle accent" });
   slide.addShape(pres.ShapeType.ellipse, { x: W - 2.35, y: 0.55, w: 0.28, h: 0.28, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Deco dot" });
 }
 const _add = pres.addSlide.bind(pres);
-pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT") deco(sl); return sl; };
+let _n = 0;
+pres.addSlide = (o) => { if (o && o.masterName === "CONTENT") o = Object.assign({}, o, { masterName: _n++ % 2 ? "CONTENT2" : "CONTENT" }); const sl = _add(o); if (o && (o.masterName === "CONTENT" || o.masterName === "CONTENT2")) deco(sl); return sl; };
 
 (async () => {
   const ic = {
@@ -105,13 +109,13 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
   s.addShape(pres.ShapeType.ellipse, { x: 7.4, y: 1.2, w: 4.8, h: 4.8, fill: { type: "none" }, line: { color: C.accent2, width: 3 }, objectName: "Cover ring" });
   s.addShape(pres.ShapeType.ellipse, { x: 10.6, y: 5.2, w: 3.6, h: 3.6, fill: { color: C.accent2, transparency: 15 }, line: { type: "none" }, objectName: "Cover circle accent" });
   s.addShape(pres.ShapeType.ellipse, { x: 11.9, y: 0.7, w: 0.5, h: 0.5, fill: { color: C.background1 }, line: { type: "none" }, objectName: "Cover dot" });
-  s.addText("ชื่อหัวข้อการนำเสนอ\nPresentation Title", { placeholder: "title" });
+  s.addText([{ text: "ชื่อหัวข้อการนำเสนอ", options: { breakLine: true } }, { text: "Presentation Title", options: { color: C.accent2 } }], { placeholder: "title" });
   s.addText("ชื่อผู้นำเสนอ · หน่วยงาน · วันที่", { placeholder: "subtitle" });
   s.addNotes("เปลี่ยนภาพพื้นหลัง: คลิกขวาที่ภาพ > Change Picture. ใช้ภาพสัดส่วน 16:9 ความละเอียด 1920x1080 ขึ้นไป");
 
   // 2 AGENDA
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("สารบัญ / Agenda", { placeholder: "title" });
+  s.addText(TT("สารบัญ", " / Agenda"), { placeholder: "title" });
   const ag = [["ภาพรวม", "Overview", ic.target], ["สถานการณ์", "Situation", ic.search], ["กลยุทธ์", "Strategy", ic.bulb], ["แผนงาน", "Action plan", ic.rocket], ["ผลลัพธ์", "Outcomes", ic.chart]];
   const colW = (W - 2 * M) / 5;
   ag.forEach(([th, en, im], i) => {
@@ -130,13 +134,13 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
   s.addShape(pres.ShapeType.ellipse, { x: 6.35, y: 0.8, w: 1.2, h: 1.2, fill: { color: C.accent2 }, line: { color: C.background1, width: 5 }, objectName: "Divider seam circle" });
   s.addShape(pres.ShapeType.ellipse, { x: W - 2.2, y: 5.7, w: 3.4, h: 3.4, fill: { color: C.accent3, transparency: 60 }, line: { type: "none" }, objectName: "Divider deco circle" });
   s.addText("01", { x: 7.7, y: 1.3, w: 4.9, h: 1.8, fontSize: 96, bold: true, color: C.accent2, isTextBox: true, margin: 0, objectName: "Section number" });
-  s.addText("ชื่อหัวข้อหลัก\nSection Title", { placeholder: "title" });
+  s.addText([{ text: "ชื่อหัวข้อหลัก", options: { breakLine: true } }, { text: "Section Title", options: { color: C.accent2 } }], { placeholder: "title" });
   s.addText("ประโยคอธิบายสั้น ๆ ของหัวข้อนี้", { placeholder: "subtitle" });
 
   // 4 HALF photo + bullets
   s = pres.addSlide({ masterName: "HALF" });
   photo(s, "p4", 7.0, 0, W - 7.0, H, "half-bleed photo");
-  s.addText("ประเด็นสำคัญของหัวข้อ", { placeholder: "title" });
+  s.addText(TT("ประเด็นสำคัญ", "ของหัวข้อ"), { placeholder: "title" });
   s.addText([
     { text: "ประเด็นที่หนึ่ง: อธิบายสั้น กระชับ ไม่เกิน 2 บรรทัด", options: { bullet: true, breakLine: true } },
     { text: "ประเด็นที่สอง: ใช้ตัวเลขหรือข้อเท็จจริงสนับสนุน", options: { bullet: true, breakLine: true } },
@@ -145,7 +149,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // 5 THREE CARDS
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("3 ขั้นตอนหลัก", { placeholder: "title" });
+  s.addText(TT("3 ", "ขั้นตอนหลัก"), { placeholder: "title" });
   const cards = [["วิเคราะห์", "สรุปสถานการณ์และปัญหาที่ต้องแก้ไขด้วยข้อมูลที่ตรวจสอบได้", ic.search], ["ออกแบบ", "กำหนดแนวทางและแผนงานที่สอดคล้องกับเป้าหมาย", ic.bulb], ["ลงมือทำ", "ดำเนินการตามแผน วัดผล และปรับปรุงต่อเนื่อง", ic.rocket]];
   const cw = 3.8, gap = (W - 2 * M - 3 * cw) / 2;
   cards.forEach(([h, b, im], i) => {
@@ -160,7 +164,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // 6 STATS + CHART
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("ตัวเลขที่ต้องจำ", { placeholder: "title" });
+  s.addText(TT("ตัวเลข", "ที่ต้องจำ"), { placeholder: "title" });
   [["68%", "อัตราความสำเร็จของโครงการ"], ["1,450", "จำนวนผู้เข้าร่วมทั้งหมด"], ["x2.4", "การเติบโตเทียบกับปีก่อน"]].forEach(([n, l], i) => {
     const y = 1.8 + i * 1.65;
     s.addText(n, { x: M, y, w: 4.6, h: 1.0, fontSize: 60, bold: true, color: i === 0 ? C.accent2 : C.accent1, isTextBox: true, margin: 0, valign: "bottom", objectName: "Stat " + (i + 1) });
@@ -181,7 +185,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // 7 PHOTO MOSAIC + points
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("วัตถุประสงค์ / Purpose", { placeholder: "title" });
+  s.addText(TT("วัตถุประสงค์", " / Purpose"), { placeholder: "title" });
   photo(s, "p3", M, 1.7, 3.6, 4.9, "mosaic large");
   photo(s, "p4", M + 3.8, 1.7, 2.4, 2.4, "mosaic small top");
   s.addImage({ path: IMG("p5"), x: M + 3.8, y: 4.3, w: 2.3, h: 2.3, rounding: true, altText: "mosaic circle", objectName: "Photo mosaic circle" });
@@ -201,7 +205,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // 9 PROCESS
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("แผนการดำเนินงาน", { placeholder: "title" });
+  s.addText(TT("แผนการ", "ดำเนินงาน"), { placeholder: "title" });
   const st = [["ไตรมาส 1", "เตรียมการ", "วางแผนและตั้งทีม"], ["ไตรมาส 2", "พัฒนา", "สร้างต้นแบบและทดสอบ"], ["ไตรมาส 3", "เปิดตัว", "ใช้งานจริงและสื่อสาร"], ["ไตรมาส 4", "ขยายผล", "ประเมินและต่อยอด"]];
   const pw = (W - 2 * M) / 4;
   s.addShape(pres.ShapeType.line, { x: M + pw / 2, y: 2.55, w: pw * 3, h: 0, line: { color: C.accent4, width: 3 }, objectName: "Timeline line" });
@@ -219,7 +223,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // A DONUT KPIs
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("สัดส่วนและประสิทธิภาพ", { placeholder: "title" });
+  s.addText(TT("สัดส่วน", "และประสิทธิภาพ"), { placeholder: "title" });
   [[68, "0B4F4A", "ความพึงพอใจ", "ผู้ตอบแบบสำรวจที่พอใจมาก"], [40, "F2A33A", "ยอดขายออนไลน์", "สัดส่วนต่อยอดขายรวม"], [55, "2E8B7F", "ลูกค้าประจำ", "ซื้อซ้ำภายใน 90 วัน"]].forEach(([v, col, h, b], i) => {
     const x = M + i * 4.2 + 0.2;
     s.addChart(pres.charts.DOUGHNUT, [{ name: h, labels: ["ค่าที่วัดได้", "ส่วนที่เหลือ"], values: [v, 100 - v] }], {
@@ -234,7 +238,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // B HEXAGON FOCUS AREAS
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("ประเด็นเชิงกลยุทธ์ / Focus Areas", { placeholder: "title" });
+  s.addText(TT("ประเด็นเชิงกลยุทธ์", " / Focus Areas"), { placeholder: "title" });
   s.addShape(pres.ShapeType.rect, { x: 0, y: 1.8, w: W, h: 1.9, fill: { color: C.background2 }, line: { type: "none" }, objectName: "Focus band" });
   const hx = [["ความปลอดภัย", "มาตรฐานและการป้องกันความเสี่ยง", ic.shield], ["ตลาดโลก", "ขยายสู่ตลาดต่างประเทศ", ic.globe], ["พันธมิตร", "สร้างเครือข่ายความร่วมมือ", ic.hand], ["ระบบอัตโนมัติ", "ลดงานซ้ำและเพิ่มความเร็ว", ic.cogs], ["ดิจิทัล", "แพลตฟอร์มและแอปพลิเคชัน", ic.mobile], ["ความยั่งยืน", "ลดผลกระทบต่อสิ่งแวดล้อม", ic.seed]];
   const hp = (W - 2 * M) / 6;
@@ -251,7 +255,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // C CYCLE
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("วงจรการทำงาน / Cycle", { placeholder: "title" });
+  s.addText(TT("วงจรการทำงาน", " / Cycle"), { placeholder: "title" });
   const cx0 = W / 2, cy0 = 4.15, R = 1.9;
   s.addShape(pres.ShapeType.ellipse, { x: cx0 - R, y: cy0 - R, w: 2 * R, h: 2 * R, fill: { type: "none" }, line: { color: C.accent4, width: 3, dashType: "dash" }, objectName: "Cycle ring" });
   s.addShape(pres.ShapeType.ellipse, { x: cx0 - 0.95, y: cy0 - 0.95, w: 1.9, h: 1.9, fill: { color: C.accent1 }, line: { color: C.background1, width: 5 }, objectName: "Cycle center" });
@@ -268,7 +272,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // D HIERARCHY
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("โครงสร้างองค์กร", { placeholder: "title" });
+  s.addText(TT("โครงสร้าง", "องค์กร"), { placeholder: "title" });
   const bw = 3.4, kids = [["ฝ่ายผลิต", "วางแผนการผลิต", "ควบคุมคุณภาพ"], ["ฝ่ายขาย", "ลูกค้าองค์กร", "ตลาดออนไลน์"], ["ฝ่ายสนับสนุน", "บัญชีและการเงิน", "บุคคลและธุรการ"]];
   const kx = (i) => M + 0.2 + i * 4.2 + bw / 2 + 0.1;
   s.addShape(pres.ShapeType.roundRect, { x: W / 2 - 1.9, y: 1.65, w: 3.8, h: 0.9, rectRadius: 0.1, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Org top" });
@@ -288,7 +292,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // E CHEVRON PROCESS
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("ขั้นตอนการทำงาน 5 ระยะ", { placeholder: "title" });
+  s.addText(TT("ขั้นตอนการทำงาน ", "5 ระยะ"), { placeholder: "title" });
   const chv = [["ศึกษา", "รวบรวมข้อมูลเบื้องต้น", ic.search, C.accent1], ["วางแผน", "กำหนดเป้าหมายและงบประมาณ", ic.flag, C.accent3], ["ออกแบบ", "สร้างต้นแบบและรับฟังความเห็น", ic.bulb, C.accent5], ["ดำเนินการ", "ลงมือทำตามแผนงาน", ic.rocket, C.accent2], ["ประเมินผล", "วัดผลและสรุปบทเรียน", ic.chart, C.accent1]];
   const cwid = 2.75, step = (W - 2 * M - cwid) / 4;
   chv.forEach(([h, b, im, col], i) => {
@@ -303,7 +307,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
 
   // F BIG CIRCLE PHOTO + ICON LIST
   s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("ศูนย์นวัตกรรม / Innovation Center", { placeholder: "title" });
+  s.addText(TT("ศูนย์นวัตกรรม", " / Innovation Center"), { placeholder: "title" });
   s.addShape(pres.ShapeType.ellipse, { x: -1.9, y: 1.75, w: 6.9, h: 6.9, fill: { type: "none" }, line: { color: C.accent2, width: 3 }, objectName: "Circle ring" });
   s.addImage({ path: IMG("p4"), x: -1.6, y: 2.05, w: 6.3, h: 6.3, rounding: true, sizing: { type: "cover", w: 6.3, h: 6.3 }, altText: "circle photo", objectName: "Photo big circle" });
   [["วิจัยและพัฒนา", "ทีมนักวิจัยทำงานร่วมกับพันธมิตร", ic.bulb], ["ควบคุมคุณภาพ", "มาตรฐานสากลทุกขั้นตอน", ic.check], ["สุขภาพและความปลอดภัย", "ผ่านการรับรองจากหน่วยงานที่เกี่ยวข้อง", ic.heart], ["ผู้เชี่ยวชาญ", "บุคลากรกว่า 50 คน", ic.tie]].forEach(([h, b, im], i) => {
@@ -318,7 +322,7 @@ pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT"
   s = pres.addSlide({ masterName: "CLOSING" });
   photo(s, "p6", 0, 0, W, H, "closing background");
   s.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: W, h: H, fill: { color: C.text2, transparency: 35 }, line: { type: "none" }, objectName: "Closing overlay" });
-  s.addText("ขอบคุณครับ/ค่ะ\nThank you", { placeholder: "title" });
+  s.addText([{ text: "ขอบคุณครับ/ค่ะ", options: { breakLine: true } }, { text: "Thank you", options: { color: C.accent2 } }], { placeholder: "title" });
   s.addText("อีเมล · โทรศัพท์ · เว็บไซต์", { placeholder: "subtitle" });
 
   await pres.writeFile({ fileName: "template1-light-photo.pptx" });
