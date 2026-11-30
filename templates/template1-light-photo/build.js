@@ -79,8 +79,20 @@ function photo(slide, name, x, y, w, h, alt) {
   slide.addImage({ path: IMG(name), x, y, w, h, sizing: { type: "cover", w, h }, altText: alt, objectName: "Photo " + alt });
 }
 
+// helper: decorative corner shapes on content slides (added first, so they sit behind everything)
+function deco(slide) {
+  slide.addShape(pres.ShapeType.ellipse, { x: W - 2.0, y: -1.5, w: 3.6, h: 3.6, fill: { color: C.accent4, transparency: 82 }, line: { type: "none" }, objectName: "Deco circle large" });
+  slide.addShape(pres.ShapeType.ellipse, { x: W - 1.15, y: -0.55, w: 1.6, h: 1.6, fill: { color: C.accent2, transparency: 25 }, line: { type: "none" }, objectName: "Deco circle accent" });
+  slide.addShape(pres.ShapeType.ellipse, { x: W - 2.35, y: 0.55, w: 0.28, h: 0.28, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Deco dot" });
+}
+const _add = pres.addSlide.bind(pres);
+pres.addSlide = (o) => { const sl = _add(o); if (o && o.masterName === "CONTENT") deco(sl); return sl; };
+
 (async () => {
   const ic = {
+    shield: await icon(fa.FaShieldAlt), globe: await icon(fa.FaGlobe), hand: await icon(fa.FaHandshake),
+    cogs: await icon(fa.FaCogs), mobile: await icon(fa.FaMobileAlt), sitemap: await icon(fa.FaSitemap),
+    tie: await icon(fa.FaUserTie), seed: await icon(fa.FaSeedling), heart: await icon(fa.FaHeartbeat), check: await icon(fa.FaCheckCircle),
     target: await icon(fa.FaBullseye), chart: await icon(fa.FaChartLine), users: await icon(fa.FaUsers),
     bulb: await icon(fa.FaLightbulb), flag: await icon(fa.FaFlagCheckered), leaf: await icon(fa.FaLeaf),
     gear: await icon(fa.FaCog), search: await icon(fa.FaSearch), rocket: await icon(fa.FaRocket),
@@ -90,6 +102,9 @@ function photo(slide, name, x, y, w, h, alt) {
   let s = pres.addSlide({ masterName: "COVER" });
   photo(s, "p1", 0, 0, W, H, "cover background");
   s.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 8.3, h: H, fill: { color: C.accent1, transparency: 22 }, line: { type: "none" }, objectName: "Cover overlay" });
+  s.addShape(pres.ShapeType.ellipse, { x: 7.4, y: 1.2, w: 4.8, h: 4.8, fill: { type: "none" }, line: { color: C.accent2, width: 3 }, objectName: "Cover ring" });
+  s.addShape(pres.ShapeType.ellipse, { x: 10.6, y: 5.2, w: 3.6, h: 3.6, fill: { color: C.accent2, transparency: 15 }, line: { type: "none" }, objectName: "Cover circle accent" });
+  s.addShape(pres.ShapeType.ellipse, { x: 11.9, y: 0.7, w: 0.5, h: 0.5, fill: { color: C.background1 }, line: { type: "none" }, objectName: "Cover dot" });
   s.addText("ชื่อหัวข้อการนำเสนอ\nPresentation Title", { placeholder: "title" });
   s.addText("ชื่อผู้นำเสนอ · หน่วยงาน · วันที่", { placeholder: "subtitle" });
   s.addNotes("เปลี่ยนภาพพื้นหลัง: คลิกขวาที่ภาพ > Change Picture. ใช้ภาพสัดส่วน 16:9 ความละเอียด 1920x1080 ขึ้นไป");
@@ -112,6 +127,8 @@ function photo(slide, name, x, y, w, h, alt) {
   s = pres.addSlide({ masterName: "DIVIDER" });
   photo(s, "p2", 0, 0, 7.1, H, "section photo");
   s.addShape(pres.ShapeType.rect, { x: 7.1, y: 0, w: W - 7.1, h: H, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Divider panel" });
+  s.addShape(pres.ShapeType.ellipse, { x: 6.35, y: 0.8, w: 1.2, h: 1.2, fill: { color: C.accent2 }, line: { color: C.background1, width: 5 }, objectName: "Divider seam circle" });
+  s.addShape(pres.ShapeType.ellipse, { x: W - 2.2, y: 5.7, w: 3.4, h: 3.4, fill: { color: C.accent3, transparency: 60 }, line: { type: "none" }, objectName: "Divider deco circle" });
   s.addText("01", { x: 7.7, y: 1.3, w: 4.9, h: 1.8, fontSize: 96, bold: true, color: C.accent2, isTextBox: true, margin: 0, objectName: "Section number" });
   s.addText("ชื่อหัวข้อหลัก\nSection Title", { placeholder: "title" });
   s.addText("ประโยคอธิบายสั้น ๆ ของหัวข้อนี้", { placeholder: "subtitle" });
@@ -196,6 +213,105 @@ function photo(slide, name, x, y, w, h, alt) {
     s.addText(q, { x: cx - pw / 2 + 0.4, y: 3.6, w: pw - 0.8, h: 0.4, fontSize: 14, color: C.accent3, bold: true, isTextBox: true, margin: 0, objectName: "Step period " + (i + 1) });
     s.addText(h, { x: cx - pw / 2 + 0.4, y: 4.05, w: pw - 0.8, h: 0.55, fontSize: 22, bold: true, color: C.text2, isTextBox: true, margin: 0, objectName: "Step title " + (i + 1) });
     s.addText(b, { x: cx - pw / 2 + 0.4, y: 4.7, w: pw - 0.8, h: 1.3, fontSize: 16, color: C.text1, valign: "top", isTextBox: true, margin: 0, objectName: "Step body " + (i + 1) });
+  });
+
+  const T = (sl, text, o) => sl.addText(text, Object.assign({ isTextBox: true, margin: 0 }, o));
+
+  // A DONUT KPIs
+  s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("สัดส่วนและประสิทธิภาพ", { placeholder: "title" });
+  [[68, "0B4F4A", "ความพึงพอใจ", "ผู้ตอบแบบสำรวจที่พอใจมาก"], [40, "F2A33A", "ยอดขายออนไลน์", "สัดส่วนต่อยอดขายรวม"], [55, "2E8B7F", "ลูกค้าประจำ", "ซื้อซ้ำภายใน 90 วัน"]].forEach(([v, col, h, b], i) => {
+    const x = M + i * 4.2 + 0.2;
+    s.addChart(pres.charts.DOUGHNUT, [{ name: h, labels: ["ค่าที่วัดได้", "ส่วนที่เหลือ"], values: [v, 100 - v] }], {
+      x, y: 1.7, w: 3.4, h: 3.4, holeSize: 72, chartColors: [col, "EAF1EF"], showLegend: false, showTitle: false,
+      showLabel: false, showValue: false, showPercent: false, dataBorder: { pt: 2, color: "FFFFFF" }, objectName: "Donut " + (i + 1),
+    });
+    T(s, v + "%", { x, y: 2.95, w: 3.4, h: 0.9, fontSize: 44, bold: true, color: col === "F2A33A" ? C.text1 : C.text2, align: "center", valign: "middle", objectName: "Donut value " + (i + 1) });
+    T(s, h, { x, y: 5.3, w: 3.4, h: 0.5, fontSize: 22, bold: true, color: C.text2, align: "center", objectName: "Donut label " + (i + 1) });
+    T(s, b, { x, y: 5.85, w: 3.4, h: 0.6, fontSize: 14, color: C.text1, align: "center", valign: "top", objectName: "Donut caption " + (i + 1) });
+  });
+  s.addNotes("คลิกขวาที่โดนัท > Edit Data แก้ค่าตัวเลข แล้วแก้ข้อความตรงกลางให้ตรงกัน");
+
+  // B HEXAGON FOCUS AREAS
+  s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("ประเด็นเชิงกลยุทธ์ / Focus Areas", { placeholder: "title" });
+  s.addShape(pres.ShapeType.rect, { x: 0, y: 1.8, w: W, h: 1.9, fill: { color: C.background2 }, line: { type: "none" }, objectName: "Focus band" });
+  const hx = [["ความปลอดภัย", "มาตรฐานและการป้องกันความเสี่ยง", ic.shield], ["ตลาดโลก", "ขยายสู่ตลาดต่างประเทศ", ic.globe], ["พันธมิตร", "สร้างเครือข่ายความร่วมมือ", ic.hand], ["ระบบอัตโนมัติ", "ลดงานซ้ำและเพิ่มความเร็ว", ic.cogs], ["ดิจิทัล", "แพลตฟอร์มและแอปพลิเคชัน", ic.mobile], ["ความยั่งยืน", "ลดผลกระทบต่อสิ่งแวดล้อม", ic.seed]];
+  const hp = (W - 2 * M) / 6;
+  hx.forEach(([h, b, im], i) => {
+    const cx = M + hp * i + hp / 2;
+    s.addShape(pres.ShapeType.hexagon, { x: cx - 0.8, y: 2.0, w: 1.6, h: 1.5, fill: { color: i % 2 ? C.accent2 : C.accent1 }, line: { color: C.background1, width: 4 }, objectName: "Hex " + (i + 1) });
+    s.addImage({ data: im, x: cx - 0.3, y: 2.45, w: 0.6, h: 0.6, altText: h + " icon", objectName: "Hex icon " + (i + 1) });
+    T(s, h, { x: cx - hp / 2 + 0.05, y: 4.0, w: hp - 0.1, h: 0.5, fontSize: 18, bold: true, color: C.text2, align: "center", objectName: "Hex label " + (i + 1) });
+    T(s, b, { x: cx - hp / 2 + 0.1, y: 4.55, w: hp - 0.2, h: 1.2, fontSize: 14, color: C.text1, align: "center", valign: "top", objectName: "Hex caption " + (i + 1) });
+  });
+
+  s.addShape(pres.ShapeType.roundRect, { x: M, y: 5.55, w: W - 2 * M, h: 1.0, rectRadius: 0.12, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Focus summary band" });
+  T(s, "สรุป: ทั้ง 6 ประเด็นเชื่อมโยงกับเป้าหมายหลักขององค์กร", { x: M + 0.4, y: 5.55, w: W - 2 * M - 0.8, h: 1.0, fontSize: 20, bold: true, color: C.background1, valign: "middle", objectName: "Focus summary text" });
+
+  // C CYCLE
+  s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("วงจรการทำงาน / Cycle", { placeholder: "title" });
+  const cx0 = W / 2, cy0 = 4.15, R = 1.9;
+  s.addShape(pres.ShapeType.ellipse, { x: cx0 - R, y: cy0 - R, w: 2 * R, h: 2 * R, fill: { type: "none" }, line: { color: C.accent4, width: 3, dashType: "dash" }, objectName: "Cycle ring" });
+  s.addShape(pres.ShapeType.ellipse, { x: cx0 - 0.95, y: cy0 - 0.95, w: 1.9, h: 1.9, fill: { color: C.accent1 }, line: { color: C.background1, width: 5 }, objectName: "Cycle center" });
+  T(s, "แกนหลัก\nCore", { x: cx0 - 0.95, y: cy0 - 0.95, w: 1.9, h: 1.9, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle", objectName: "Cycle center text" });
+  const cyc = [["รวบรวมข้อมูล", "สำรวจและเก็บข้อมูลจากแหล่งที่เชื่อถือได้", ic.search, 0, -1, "r"], ["ทดลอง", "ทดสอบแนวคิดในวงจำกัด", ic.bulb, 1, 0, "r"], ["วัดผล", "เทียบผลกับตัวชี้วัดที่ตั้งไว้", ic.chart, 0, 1, "r"], ["ปรับปรุง", "นำบทเรียนกลับไปพัฒนาต่อ", ic.cogs, -1, 0, "l"]];
+  cyc.forEach(([h, b, im, dx, dy, side], i) => {
+    const px = cx0 + dx * R, py = cy0 + dy * R;
+    s.addShape(pres.ShapeType.ellipse, { x: px - 0.6, y: py - 0.6, w: 1.2, h: 1.2, fill: { color: i === 1 ? C.accent2 : C.accent3 }, line: { color: C.background1, width: 4 }, objectName: "Cycle node " + (i + 1) });
+    s.addImage({ data: im, x: px - 0.28, y: py - 0.28, w: 0.56, h: 0.56, altText: h + " icon", objectName: "Cycle icon " + (i + 1) });
+    const lx = side === "r" ? px + 0.8 : px - 0.8 - 3.2;
+    T(s, h, { x: lx, y: py - 0.5, w: 3.2, h: 0.5, fontSize: 20, bold: true, color: C.text2, align: side === "r" ? "left" : "right", objectName: "Cycle label " + (i + 1) });
+    T(s, b, { x: lx, y: py, w: 3.2, h: 0.8, fontSize: 14, color: C.text1, align: side === "r" ? "left" : "right", valign: "top", objectName: "Cycle caption " + (i + 1) });
+  });
+
+  // D HIERARCHY
+  s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("โครงสร้างองค์กร", { placeholder: "title" });
+  const bw = 3.4, kids = [["ฝ่ายผลิต", "วางแผนการผลิต", "ควบคุมคุณภาพ"], ["ฝ่ายขาย", "ลูกค้าองค์กร", "ตลาดออนไลน์"], ["ฝ่ายสนับสนุน", "บัญชีและการเงิน", "บุคคลและธุรการ"]];
+  const kx = (i) => M + 0.2 + i * 4.2 + bw / 2 + 0.1;
+  s.addShape(pres.ShapeType.roundRect, { x: W / 2 - 1.9, y: 1.65, w: 3.8, h: 0.9, rectRadius: 0.1, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "Org top" });
+  T(s, "ผู้อำนวยการ", { x: W / 2 - 1.9, y: 1.65, w: 3.8, h: 0.9, fontSize: 20, bold: true, color: C.background1, align: "center", valign: "middle", objectName: "Org top text" });
+  const lc = { color: "7FB7AE", width: 2.5 };
+  s.addShape(pres.ShapeType.line, { x: W / 2, y: 2.55, w: 0, h: 0.5, line: lc, objectName: "Org line top" });
+  s.addShape(pres.ShapeType.line, { x: kx(0), y: 3.05, w: kx(2) - kx(0), h: 0, line: lc, objectName: "Org line bar" });
+  kids.forEach(([h, a, b], i) => {
+    s.addShape(pres.ShapeType.line, { x: kx(i), y: 3.05, w: 0, h: 0.4, line: lc, objectName: "Org line " + (i + 1) });
+    s.addShape(pres.ShapeType.roundRect, { x: kx(i) - bw / 2, y: 3.45, w: bw, h: 0.85, rectRadius: 0.1, fill: { color: i === 1 ? C.accent2 : C.accent3 }, line: { type: "none" }, objectName: "Org child " + (i + 1) });
+    T(s, h, { x: kx(i) - bw / 2, y: 3.45, w: bw, h: 0.85, fontSize: 18, bold: true, color: i === 1 ? C.text1 : C.background1, align: "center", valign: "middle", objectName: "Org child text " + (i + 1) });
+    [a, b].forEach((t, j) => {
+      s.addShape(pres.ShapeType.roundRect, { x: kx(i) - bw / 2 + 0.3, y: 4.65 + j * 0.95, w: bw - 0.6, h: 0.75, rectRadius: 0.1, fill: { color: C.background2 }, line: { type: "none" }, objectName: "Org leaf " + (i + 1) + "." + (j + 1) });
+      T(s, t, { x: kx(i) - bw / 2 + 0.3, y: 4.65 + j * 0.95, w: bw - 0.6, h: 0.75, fontSize: 16, color: C.text2, align: "center", valign: "middle", objectName: "Org leaf text " + (i + 1) + "." + (j + 1) });
+    });
+  });
+
+  // E CHEVRON PROCESS
+  s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("ขั้นตอนการทำงาน 5 ระยะ", { placeholder: "title" });
+  const chv = [["ศึกษา", "รวบรวมข้อมูลเบื้องต้น", ic.search, C.accent1], ["วางแผน", "กำหนดเป้าหมายและงบประมาณ", ic.flag, C.accent3], ["ออกแบบ", "สร้างต้นแบบและรับฟังความเห็น", ic.bulb, C.accent5], ["ดำเนินการ", "ลงมือทำตามแผนงาน", ic.rocket, C.accent2], ["ประเมินผล", "วัดผลและสรุปบทเรียน", ic.chart, C.accent1]];
+  const cwid = 2.75, step = (W - 2 * M - cwid) / 4;
+  chv.forEach(([h, b, im, col], i) => {
+    const x = M + i * step;
+    s.addShape(pres.ShapeType.chevron, { x, y: 1.9, w: cwid, h: 1.2, fill: { color: col }, line: { color: C.background1, width: 3 }, objectName: "Chevron " + (i + 1) });
+    T(s, h, { x: x + 0.55, y: 1.9, w: cwid - 1.1, h: 1.2, fontSize: 18, bold: true, color: i === 3 ? C.text1 : C.background1, align: "center", valign: "middle", objectName: "Chevron text " + (i + 1) });
+    const mx = x + cwid / 2;
+    s.addShape(pres.ShapeType.ellipse, { x: mx - 0.5, y: 3.5, w: 1.0, h: 1.0, fill: { color: col }, line: { type: "none" }, objectName: "Chevron icon circle " + (i + 1) });
+    s.addImage({ data: im, x: mx - 0.25, y: 3.75, w: 0.5, h: 0.5, altText: h + " icon", objectName: "Chevron icon " + (i + 1) });
+    T(s, b, { x: mx - 1.1, y: 4.8, w: 2.2, h: 1.2, fontSize: 14, color: C.text1, align: "center", valign: "top", objectName: "Chevron caption " + (i + 1) });
+  });
+
+  // F BIG CIRCLE PHOTO + ICON LIST
+  s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("ศูนย์นวัตกรรม / Innovation Center", { placeholder: "title" });
+  s.addShape(pres.ShapeType.ellipse, { x: -1.9, y: 1.75, w: 6.9, h: 6.9, fill: { type: "none" }, line: { color: C.accent2, width: 3 }, objectName: "Circle ring" });
+  s.addImage({ path: IMG("p4"), x: -1.6, y: 2.05, w: 6.3, h: 6.3, rounding: true, sizing: { type: "cover", w: 6.3, h: 6.3 }, altText: "circle photo", objectName: "Photo big circle" });
+  [["วิจัยและพัฒนา", "ทีมนักวิจัยทำงานร่วมกับพันธมิตร", ic.bulb], ["ควบคุมคุณภาพ", "มาตรฐานสากลทุกขั้นตอน", ic.check], ["สุขภาพและความปลอดภัย", "ผ่านการรับรองจากหน่วยงานที่เกี่ยวข้อง", ic.heart], ["ผู้เชี่ยวชาญ", "บุคลากรกว่า 50 คน", ic.tie]].forEach(([h, b, im], i) => {
+    const y = 1.85 + i * 1.2;
+    s.addShape(pres.ShapeType.ellipse, { x: 5.9, y, w: 0.9, h: 0.9, fill: { color: i % 2 ? C.accent2 : C.accent1 }, line: { type: "none" }, objectName: "List circle " + (i + 1) });
+    s.addImage({ data: im, x: 6.15, y: y + 0.25, w: 0.4, h: 0.4, altText: h + " icon", objectName: "List icon " + (i + 1) });
+    T(s, h, { x: 7.1, y: y - 0.02, w: 5.6, h: 0.5, fontSize: 20, bold: true, color: C.text2, objectName: "List title " + (i + 1) });
+    T(s, b, { x: 7.1, y: y + 0.48, w: 5.6, h: 0.45, fontSize: 14, color: C.text1, valign: "top", objectName: "List body " + (i + 1) });
   });
 
   // 10 CLOSING
