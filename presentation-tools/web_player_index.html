@@ -1,0 +1,244 @@
+<title>EV ไทย Executive Briefing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+/* Layout: one-screen presenter — header (deck name, counter), 16:9 stage with layered scenes, footer (transition label, dots, controls). Single dark look matching the deck. */
+:root {
+  --bg: #071A2E; --panel: #0E2A47; --line: #1E4568; --fg: #EAF4F8; --muted: #9DB3C2;
+  --green: #19C37D; --teal: #13A8B8; --amber: #F5A524; --coral: #EF5B5B;
+  --ui: "Noto Sans Thai", "Leelawadee UI", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: radial-gradient(1200px 700px at 80% -10%, #12406a 0%, transparent 60%), radial-gradient(900px 600px at -10% 110%, #0d4a3c 0%, transparent 55%), var(--bg);
+  color: var(--fg); font-family: var(--ui); overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { height: 100%; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px; padding-block: 10px; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; min-width: 0; }
+.brand i { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); flex: none; }
+.brand small { color: var(--muted); font-weight: 400; }
+.counter { font-variant-numeric: tabular-nums; color: var(--muted); }
+.counter b { color: var(--fg); font-size: 1.2em; }
+.stage-wrap { display: grid; place-items: center; min-height: 0; }
+.stage {
+  position: relative; width: min(100%, calc((100dvh - 175px) * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%;
+  border-radius: 12px; overflow: hidden; background: #000; perspective: 1600px; cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 80px -20px rgba(0,0,0,.7), 0 0 60px -10px rgba(25,195,125,.25);
+}
+.layer { position: absolute; inset: 0; backface-visibility: hidden; transform-style: preserve-3d; will-change: transform, opacity, clip-path, filter; overflow: hidden; }
+.scene { position: absolute; inset: 0; transform-origin: var(--kb-origin, 50% 50%); }
+.layer.kb .scene { animation: kenburns 16s ease-in-out forwards; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.04) translate(var(--kb-x, 0), var(--kb-y, 0)); } }
+.scene img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+.scene .base { inset: 0; width: 100%; height: 100%; }
+.scene .el { opacity: 0; will-change: transform, opacity, clip-path; }
+.shine { position: absolute; inset: 0; pointer-events: none; z-index: 4; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.18) 48%, rgba(25,195,125,.16) 52%, transparent 65%); transform: translateX(-120%); }
+.shine.go { animation: shine 1.2s ease-out .25s; }
+@keyframes shine { to { transform: translateX(120%); } }
+.progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--teal), var(--green)); box-shadow: 0 0 10px var(--green); z-index: 5; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); z-index: 6; background: var(--bg); }
+.loading[hidden] { display: none; }
+.tname { color: var(--muted); min-width: 0; }
+.tname b { color: var(--green); font-weight: 600; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dots button { width: 22px; height: 6px; border-radius: 3px; border: 0; padding: 0; background: var(--line); cursor: pointer; transition: background .3s, width .3s; }
+.dots button[aria-current="true"] { width: 34px; background: var(--c, var(--green)); box-shadow: 0 0 10px var(--c, var(--green)); }
+.ctrls { display: flex; gap: 8px; }
+.ctrls button {
+  font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  min-width: 42px; height: 38px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.ctrls button:hover { border-color: var(--teal); }
+.ctrls button[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+button:focus-visible, .stage:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 12px; }
+.stage:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; background: #000; }
+.stage:fullscreen .layer { inset: 50% auto auto 50%; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); transform: translate(-50%, -50%); }
+@media (max-width: 640px) { .hint { display: none; } .stage { width: 100%; } header .brand small { display: none; } }
+@media (max-height: 640px) { .hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .layer.kb .scene, .shine.go { animation: none; } }
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><i></i>EV ไทย: จากตลาดนำเข้าสู่ฐานการผลิต <small>· บทสรุปผู้บริหาร</small></div>
+    <div class="counter" aria-live="polite"><b id="cur">01</b> / 12</div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage" role="region" aria-roledescription="slideshow" aria-label="สไลด์นำเสนอ EV ไทย" tabindex="0">
+      <div class="layer" id="A"><div class="scene"></div></div>
+      <div class="layer" id="B"><div class="scene"></div></div>
+      <div class="shine" id="shine"></div>
+      <div class="progress" id="progress"></div>
+      <div class="loading" id="loading">กำลังโหลดสไลด์…</div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="tname" id="tname">Transition: <b>Fade</b></div>
+    <div class="dots" id="dots" aria-label="เลือกสไลด์"></div>
+    <div class="ctrls">
+      <button id="prev" aria-label="สไลด์ก่อนหน้า">‹</button>
+      <button id="replay" aria-label="เล่นลูกเล่นของหน้านี้อีกครั้ง">↻</button>
+      <button id="play" aria-pressed="false" aria-label="เล่นอัตโนมัติ">▶ Auto</button>
+      <button id="next" aria-label="สไลด์ถัดไป">›</button>
+      <button id="fs" aria-label="เต็มจอ">⛶</button>
+    </div>
+  </footer>
+  <div class="hint">← → หรือ Space เปลี่ยนสไลด์ · R เล่นลูกเล่นซ้ำ · F เต็มจอ · คลิกครึ่งซ้าย/ขวาของสไลด์ · ปัดบนมือถือ</div>
+</div>
+
+<script>
+const META = [
+  ['ปก: EV ไทย จากตลาดนำเข้าสู่ฐานการผลิต', '#19C37D'], ['บทสรุปผู้บริหาร', '#13A8B8'], ['ตลาดรถไทยหดตัว แบรนด์จีนยึดตลาด EV', '#EF5B5B'],
+  ['EV ไทยโตด้วยรถนำเข้า', '#19C37D'], ['ส่วนที่ 2: นโยบาย เส้นทางสู่การผลิต และต้นทุน', '#13A8B8'], ['BEV ใหม่โต 12.5 เท่าใน 3 ปี', '#19C37D'],
+  ['EV 3.0 กับ EV 3.5', '#13A8B8'], ['ผลิตชดเชยคือจุดเข้าของซัพพลายเออร์', '#F5A524'], ['ปี 2026-2027 เงื่อนไขเข้มขึ้นเป็น 1:3', '#F5A524'],
+  ['แบตเตอรี่ถูกลง 87%', '#19C37D'], ['ข้อเสนอ: ล็อกสัญญาก่อนปี 2027', '#13A8B8'], ['ปิด: โอกาสอยู่ที่ผู้ผลิตในไทย', '#19C37D']
+];
+let DECK = [];
+
+// slide transitions (entering slide i; same order as the .pptx); d = +1 forward, -1 backward
+const EASE = 'cubic-bezier(.65,.05,.25,1)';
+const T = [
+  { n: 'Fade', inn: d => [{ opacity: 0 }, { opacity: 1 }], out: d => [{ opacity: 1 }, { opacity: 0 }] },
+  { n: 'Push', inn: d => [{ transform: `translateY(${100 * d}%)` }, { transform: 'translateY(0)' }], out: d => [{ transform: 'translateY(0)' }, { transform: `translateY(${-100 * d}%)` }] },
+  { n: 'Wipe', inn: d => [{ clipPath: d > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], out: d => [{ opacity: 1 }, { opacity: 1 }], top: 'in' },
+  { n: 'Prism', inn: d => [{ transformOrigin: d > 0 ? '0% 50%' : '100% 50%', transform: `translateX(${100 * d}%) rotateY(${90 * d}deg)` }, { transformOrigin: d > 0 ? '0% 50%' : '100% 50%', transform: 'translateX(0) rotateY(0)' }],
+    out: d => [{ transformOrigin: d > 0 ? '100% 50%' : '0% 50%', transform: 'translateX(0) rotateY(0)' }, { transformOrigin: d > 0 ? '100% 50%' : '0% 50%', transform: `translateX(${-100 * d}%) rotateY(${-90 * d}deg)` }] },
+  { n: 'Morph', inn: d => [{ opacity: 0, transform: 'scale(1.08)', filter: 'blur(14px)' }, { opacity: 1, transform: 'scale(1)', filter: 'blur(0)' }], out: d => [{ opacity: 1, transform: 'scale(1)', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(.94)', filter: 'blur(14px)' }] },
+  { n: 'Split', inn: d => [{ clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)' }], out: d => [{ opacity: 1 }, { opacity: .35 }], top: 'in' },
+  { n: 'Pull', inn: d => [{ transform: 'scale(.92)', opacity: .4 }, { transform: 'scale(1)', opacity: 1 }], out: d => [{ transform: 'translateX(0)' }, { transform: `translateX(${-105 * d}%)` }], top: 'out' },
+  { n: 'Pan', inn: d => [{ transform: `translateY(${60 * d}%)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], out: d => [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-30 * d}%)`, opacity: 0 }] },
+  { n: 'Conveyor', inn: d => [{ transform: `translateX(${100 * d}%) scale(.8) rotateY(${-20 * d}deg)` }, { transform: `translateX(${30 * d}%) scale(.8) rotateY(${-20 * d}deg)`, offset: .55 }, { transform: 'translateX(0) scale(1) rotateY(0)' }],
+    out: d => [{ transform: 'translateX(0) scale(1) rotateY(0)' }, { transform: `translateX(${-30 * d}%) scale(.8) rotateY(${20 * d}deg)`, offset: .45 }, { transform: `translateX(${-100 * d}%) scale(.8) rotateY(${20 * d}deg)` }] },
+  { n: 'Zoom', inn: d => [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], out: d => [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0 }] },
+  { n: 'Gallery', inn: d => [{ transform: `translateX(${110 * d}%) rotateY(${-55 * d}deg) scale(.75)` }, { transform: 'translateX(0) rotateY(0) scale(1)' }], out: d => [{ transform: 'translateX(0) rotateY(0) scale(1)' }, { transform: `translateX(${-110 * d}%) rotateY(${55 * d}deg) scale(.75)` }] },
+  { n: 'Fly Through', inn: d => [{ transform: 'scale(.15)', opacity: 0, filter: 'blur(10px)' }, { transform: 'scale(1)', opacity: 1, filter: 'blur(0)' }], out: d => [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }] }
+];
+// element entrance effects (same names as the .pptx animations)
+const FXK = {
+  fade: [{ opacity: 0 }, { opacity: 1 }],
+  wipeR: [{ opacity: 1, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],
+  wipeUp: [{ opacity: 1, clipPath: 'inset(100% 0 0 0)' }, { opacity: 1, clipPath: 'inset(0% 0 0 0)' }],
+  float: [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'translateY(0)' }],
+  slideL: [{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'translateX(0)' }],
+  slideR: [{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'translateX(0)' }],
+  zoom: [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.06)', offset: .75 }, { opacity: 1, transform: 'scale(1)' }],
+  circle: [{ opacity: 1, clipPath: 'circle(0% at 50% 50%)' }, { opacity: 1, clipPath: 'circle(75% at 50% 50%)' }],
+  wheel: [{ opacity: 0, transform: 'rotate(-14deg) scale(.85)' }, { opacity: 1, transform: 'rotate(0) scale(1)' }],
+  blinds: [{ opacity: 0, transform: 'scaleY(.2)' }, { opacity: 1, transform: 'scaleY(1)' }],
+  split: [{ opacity: 1, clipPath: 'inset(0 50% 0 50%)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0%)' }],
+  dissolve: [{ opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0)' }],
+  strips: [{ opacity: 1, clipPath: 'polygon(0 0, 0 0, 0 0)' }, { opacity: 1, clipPath: 'polygon(0 0, 220% 0, 0 220%)' }],
+  box: [{ opacity: 1, clipPath: 'inset(50% 50% 50% 50%)' }, { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }]
+};
+const KB = [['50% 50%', '0', '0'], ['20% 30%', '-1%', '0'], ['80% 40%', '1%', '-1%'], ['30% 70%', '0', '-1%'], ['70% 20%', '-1%', '1%'], ['50% 80%', '1%', '0']];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = document.getElementById('stage'), A = document.getElementById('A'), B = document.getElementById('B');
+const shine = document.getElementById('shine'), prog = document.getElementById('progress');
+const cur = document.getElementById('cur'), tname = document.getElementById('tname'), dots = document.getElementById('dots');
+let idx = 0, front = A, back = B, busy = false, auto = null, autoStart = 0, elTimers = [];
+const AUTO_MS = 8000;
+
+function buildScene(layer, i) {
+  const sc = layer.querySelector('.scene'); sc.replaceChildren();
+  const s = DECK[i];
+  const base = new Image(); base.className = 'base'; base.src = s.base; base.alt = `สไลด์ ${i + 1}: ${META[i][0]}`; sc.appendChild(base);
+  s.els.forEach(e => {
+    const im = new Image(); im.className = 'el'; im.src = e.src; im.alt = ''; im.dataset.fx = e.fx; im.dataset.at = e.at;
+    Object.assign(im.style, { left: e.x + '%', top: e.y + '%', width: e.w + '%', height: e.h + '%' });
+    sc.appendChild(im);
+  });
+  const k = KB[i % KB.length]; sc.style.setProperty('--kb-origin', k[0]); sc.style.setProperty('--kb-x', k[1]); sc.style.setProperty('--kb-y', k[2]);
+  layer.classList.remove('kb');
+}
+function playEls(layer, lead) {
+  elTimers.forEach(clearTimeout); elTimers = [];
+  const els = [...layer.querySelectorAll('.el')];
+  els.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.opacity = reduce ? 1 : 0; });
+  layer.classList.remove('kb'); void layer.offsetWidth; if (!reduce) layer.classList.add('kb');
+  if (reduce) return;
+  els.forEach(el => {
+    const t = lead + (+el.dataset.at) * 0.85;
+    elTimers.push(setTimeout(() => {
+      const kf = FXK[el.dataset.fx] || FXK.fade;
+      el.animate(kf, { duration: el.dataset.fx === 'dissolve' ? 700 : 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    }, t));
+  });
+}
+function ui(i) {
+  cur.textContent = String(i + 1).padStart(2, '0');
+  tname.innerHTML = `Transition: <b>${T[i].n}</b>`;
+  [...dots.children].forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {}
+  shine.classList.remove('go'); void shine.offsetWidth; if (!reduce) shine.classList.add('go');
+}
+async function go(i, dirHint) {
+  i = (i + DECK.length) % DECK.length;
+  if (busy || i === idx || !DECK.length) return;
+  busy = true;
+  const d = dirHint || (i > idx ? 1 : -1), tr = T[i];
+  buildScene(back, i);
+  back.style.zIndex = tr.top === 'out' ? 1 : 2; front.style.zIndex = tr.top === 'out' ? 2 : 1; back.style.opacity = 1;
+  const dur = reduce ? 250 : (['Fly Through', 'Conveyor', 'Prism'].includes(tr.n) ? 1100 : 850);
+  const opts = { duration: dur, easing: EASE, fill: 'forwards' };
+  const anims = reduce
+    ? [back.animate([{ opacity: 0 }, { opacity: 1 }], opts), front.animate([{ opacity: 1 }, { opacity: 0 }], opts)]
+    : [back.animate(tr.inn(d), opts), front.animate(tr.out(d), opts)];
+  ui(i); playEls(back, dur * 0.6);
+  await Promise.all(anims.map(a => a.finished.catch(() => {})));
+  front.getAnimations().forEach(a => a.cancel()); back.getAnimations().forEach(a => a.cancel());
+  front.style.opacity = 0; front.style.zIndex = 0; back.style.zIndex = 1;
+  [front, back] = [back, front];
+  idx = i; busy = false; if (auto) autoStart = performance.now();
+}
+const next = () => go(idx + 1, 1), prev = () => go(idx - 1, -1);
+const replay = () => { if (!busy) { ui(idx); playEls(front, 150); } };
+
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('replay').onclick = replay;
+stage.addEventListener('click', e => { const r = stage.getBoundingClientRect(); (e.clientX - r.left) < r.width * 0.35 ? prev() : next(); });
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0, -1); else if (e.key === 'End') go(DECK.length - 1, 1);
+  else if (e.key.toLowerCase() === 'f') toggleFs(); else if (e.key.toLowerCase() === 'r') replay();
+});
+let sx = null;
+stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+stage.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) { (e.clientX < sx ? next : prev)(); stage.dataset.swiped = '1'; } sx = null; });
+stage.addEventListener('click', e => { if (stage.dataset.swiped) { e.stopImmediatePropagation(); delete stage.dataset.swiped; } }, true);
+
+const playBtn = document.getElementById('play');
+function tick(t) {
+  if (!auto) { prog.style.width = '0'; return; }
+  const p = Math.min(1, (t - autoStart) / AUTO_MS); prog.style.width = (p * 100) + '%';
+  if (p >= 1 && !busy) { autoStart = t; next(); }
+  requestAnimationFrame(tick);
+}
+playBtn.onclick = () => {
+  auto = auto ? null : true; playBtn.setAttribute('aria-pressed', String(!!auto)); playBtn.textContent = auto ? '❚❚ Pause' : '▶ Auto';
+  if (auto) { autoStart = performance.now(); requestAnimationFrame(tick); } else prog.style.width = '0';
+};
+async function toggleFs() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await stage.requestFullscreen(); } catch (e) {} }
+document.getElementById('fs').onclick = toggleFs;
+
+(async () => {
+  try { DECK = await (await fetch('deck.json')).json(); } catch (e) { document.getElementById('loading').textContent = 'โหลดสไลด์ไม่สำเร็จ ลองรีเฟรชหน้า'; return; }
+  DECK.forEach((s, i) => { const b = document.createElement('button'); b.style.setProperty('--c', META[i][1]); b.setAttribute('aria-label', `สไลด์ ${i + 1}: ${META[i][0]}`); b.onclick = () => go(i); dots.appendChild(b); });
+  DECK.forEach(s => { [s.base, ...s.els.map(e => e.src)].forEach(src => { const im = new Image(); im.src = src; }); });
+  const m = /^#s(\d{1,2})$/.exec(location.hash); const start = m ? Math.min(Math.max(+m[1] - 1, 0), DECK.length - 1) : 0;
+  idx = start; buildScene(front, start); front.style.zIndex = 1; front.style.opacity = 1; back.style.opacity = 0;
+  const first = front.querySelector('.base');
+  const show = () => { document.getElementById('loading').hidden = true; ui(start); playEls(front, 250); };
+  first.complete ? show() : (first.onload = show, first.onerror = show);
+  addEventListener('hashchange', () => { const h = /^#s(\d{1,2})$/.exec(location.hash); if (h && +h[1] - 1 !== idx) go(+h[1] - 1); });
+})();
+</script>
