@@ -46,28 +46,29 @@ S.cover=`<section id="cover" class="c-dark" data-transition="fade">
 <h1 class="m-focus d1" style="${A(128,260,1664)}font-size:168px;font-weight:800;line-height:1.05;letter-spacing:1px">TRUE DIGITAL PARK</h1>
 <div class="bar m-wipe d3" style="${A(128,520,520)}"></div>
 <p class="m-up d4" style="${A(128,570,1500)}font-size:56px;font-weight:300">ที่เดียว ทุกความเป็นไปได้</p>
+<div class="m-up d5" style="${A(128,790,1664)}display:flex;gap:24px">${['WORK · ทำงาน','LIVE · ใช้ชีวิต','PLAY · ออกกำลังกาย','LEARN · เรียนรู้'].map(t=>`<p style="font-size:34px;font-weight:500;padding:10px 32px;border:2px solid rgba(46,229,157,.75);border-radius:40px;color:#F2F7F4">${t}</p>`).join('')}</div>
 <div class="foot"><p>${CR}</p><p></p></div></section>`;
 S.mega=`<section id="mega" class="c-neon" data-transition="fade">
-<div class="m-fade" style="${A(1000,-260,1100,1100)}border:3px solid rgba(6,21,14,.16);border-radius:50%"></div>
-<div class="m-fade d1" style="${A(1200,-60,700,700)}border:3px solid rgba(6,21,14,.12);border-radius:50%"></div>
+<div class="m-pop d3" style="${A(1475,180,380,380)}border-radius:50%;overflow:hidden;border:10px solid #06150E;box-shadow:0 30px 80px rgba(6,21,14,.35)"><img src="/_blob/p03" alt="อาคาร True Digital Park" style="width:380px;height:380px;object-fit:cover;object-position:58% 20%"></div>
 ${run('01 ภาพรวม',1)}
 <p class="eyebrow ink m-fade" style="${A(128,150,1400)}">ขนาดของโครงการ</p>
 <h2 class="mega m-focus d1" style="${A(110,200,1700)}">230,000</h2>
 <p class="m-up d2" style="${A(128,540,500)}font-size:72px;font-weight:800">ตารางเมตร</p>
 <p class="m-up d3" style="${A(560,545,1300)}font-size:46px;font-weight:500;line-height:1.3">ศูนย์กลางเทคและสตาร์ทอัพ<br>ที่ใหญ่ที่สุดในอาเซียน</p>
-${[['6,000+','พันธมิตรในระบบนิเวศ'],['220+','บริษัทในพื้นที่ทำงาน'],['200+','ร้านค้าและบริการ']].map(([n,l],i)=>`<div class="m-up d${i+4}" style="${A(128+i*570,770,520)}border-top:3px solid ${INK};padding-top:12px"><p style="font-size:100px;font-weight:800;line-height:1.1">${n}</p><p style="font-size:34px;font-weight:500">${l}</p></div>`).join('')}
-${foot('truedigitalpark.com (About, Workplace) · ตามข้อมูลที่โครงการระบุ',null,1)}</section>`;
+${[['6,000+','สตาร์ทอัพ นักลงทุน และองค์กร<br>ในระบบนิเวศ'],['220+','บริษัทในพื้นที่ทำงาน'],['200+','ร้านค้าและบริการ']].map(([n,l],i)=>`<div class="m-up d${i+4}" style="${A(128+i*570,725,520)}border-top:3px solid ${INK};padding-top:10px"><p style="font-size:96px;font-weight:800;line-height:1.1">${n}</p><p style="font-size:34px;font-weight:500">${l}</p></div>`).join('')}
+${foot('truedigitalpark.com (About, Workplace, Home) · ตัวเลขตามที่โครงการระบุ',null,1)}</section>`;
 S.work=`<section id="work" class="c-dark" data-transition="fade">
 <img class="full m-kb" src="/_blob/a" alt="พื้นที่ทำงานร่วมกัน ต้นไม้และโต๊ะทำงานยาว" >
 <div class="shade" style="background:linear-gradient(90deg,rgba(7,16,12,.94) 0%,rgba(7,16,12,.82) 42%,rgba(7,16,12,.10) 78%)"></div>
+<div class="shade" style="height:200px;background:linear-gradient(180deg,rgba(7,16,12,.65),rgba(7,16,12,0))"></div>
 ${run('02 Work · ทำงาน')}
 <p class="eyebrow m-fade" style="${A(128,150,900)}">WORK · ทำงาน</p>
-<h2 class="title m-up d1" style="${A(128,200,1000)}">บริษัทเทคกว่า 220 แห่ง<br>ทำงานที่เดียวกัน</h2>
-${[['500+','พื้นที่ทำงาน<br>หลากรูปแบบ'],['150+','ที่นั่ง<br>โคเวิร์กกิ้ง'],['130+','ห้องประชุม']].map(([n,l],i)=>`<div class="tile m-up d${i+2}" style="${A(128+i*330,520,290)}"><p class="tnum n">${n}</p><p class="cap">${l}</p></div>`).join('')}
-<p class="cap m-up d5" style="${A(128,800,1000)}font-size:34px;color:#F2F7F4">Best Co-working Space · ASEAN Startup Awards 2020</p>
+<h2 class="title m-up d1" style="${A(128,200,1000)}">กว่า 220 บริษัท<br>ทำงานที่เดียวกัน</h2>
+${[['500+','พื้นที่ทำงาน'],['150+','ที่นั่ง<br>โคเวิร์กกิ้ง'],['130+','ห้องประชุม']].map(([n,l],i)=>`<div class="tile m-up d${i+2}" style="${A(128+i*330,520,290)}"><p class="tnum n">${n}</p><p class="cap">${l}</p></div>`).join('')}
+<p class="m-up d5" style="${A(128,790,1000)}display:inline-block;width:auto;font-size:34px;font-weight:500;padding:12px 34px;border:2px solid #2EE59D;border-radius:44px;color:#F2F7F4">Best Co-working Space · ASEAN Startup Awards 2020</p>
 ${foot('truedigitalpark.com (Workplace)')}</section>`;
 S.live=`<section id="live" class="c-dark2" data-transition="fade">
-<img class="m-kb" src="/_blob/live" alt="ร้านอาหารและร้านค้าในโครงการยามค่ำ ผู้คนนั่งรับประทานอาหาร" style="${A(0,0,820,1080)}object-fit:cover;object-position:62% 50%">
+<img class="m-kb" src="/_blob/live" alt="ร้านอาหารและร้านค้าในโครงการยามค่ำ ผู้คนนั่งรับประทานอาหาร" style="${A(0,0,820,1080)}object-fit:cover;object-position:80% 50%">
 <div class="run" style="left:920px;width:872px"><p>True Digital Park</p><p>03 Live</p></div>
 <div style="${A(920,150,872)}">
 <p class="eyebrow m-fade">LIVE · ใช้ชีวิต</p>
@@ -77,25 +78,26 @@ S.live=`<section id="live" class="c-dark2" data-transition="fade">
 </div>
 <div class="foot" style="left:920px;width:872px"><p>ที่มา: truedigitalpark.com · ภาพ: True Digital Park</p></div></section>`;
 S.play=`<section id="play" class="c-dark" data-transition="fade">
-<img class="full m-fade" src="/_blob/flow" alt="" style="opacity:.5">
+<img class="full m-fade" src="/_blob/flow" alt="" style="opacity:.16">
 <img class="m-kb" src="/_blob/c" alt="ลู่วิ่งสีน้ำเงิน Sky Track บนสะพานลอยฟ้า มีผู้คนวิ่ง" style="${A(1440,0,480,1080)}object-fit:cover;object-position:50% 50%">
 ${run('04 Play · ออกกำลังกาย').replace('width:1664px','width:1250px').replace('class="run"','class="run" style="width:1250px"')}
 <p class="eyebrow m-fade" style="${A(128,150,900)}">PLAY · ออกกำลังกาย</p>
 <h2 class="title m-up d1" style="${A(128,200,1200)}">Sky Track ลู่วิ่งลอยฟ้า<br><span style="color:${NEO}">ฟรี สำหรับทุกคน</span></h2>
 <div class="m-focus d2" style="${A(128,440,1250)}display:flex;align-items:baseline;gap:36px"><p style="font-size:260px;font-weight:800;line-height:1;color:${NEO}">540</p><p class="lead" style="font-size:44px;line-height:1.35">เมตรต่อรอบ<br><span style="font-size:32px;color:#C3D4CA">ชั้น 4 อาคาร East</span></p></div>
 <div class="m-wipe d3" style="${A(128,760,1250)}display:flex;height:56px;border-radius:28px;overflow:hidden"><div style="flex:1;background:#B9C4BC"></div><div style="flex:1;background:#2F6BFF"></div><div style="flex:1;background:#3FA66B"></div></div>
-<div class="m-up d4" style="${A(128,830,1250)}display:flex"><p class="cap" style="flex:1">วอร์มอัพ</p><p class="cap" style="flex:1">วิ่งเร็ว</p><p class="cap" style="flex:1">เดิน/วิ่งเบา</p></div>
+<div class="m-up d4" style="${A(128,830,1250)}display:flex"><p class="cap" style="flex:1">วอร์มอัพ</p><p class="cap" style="flex:1">วิ่ง</p><p class="cap" style="flex:1">เดิน/วิ่งเหยาะ</p></div>
 <p class="cap m-up d5" style="${A(128,900,1250)}color:#F2F7F4">เปิดทุกวัน 07:00–21:00 · มีห้องน้ำ ห้องอาบน้ำ ล็อกเกอร์อัจฉริยะ</p>
 ${foot('truedigitalpark.com (Sky Track)',1250)}</section>`;
-const L=[['TK Park ศูนย์เรียนรู้','ชั้น 3 West · 09:00–18:00','ฟรี'],['Tech Open Space','ชั้น 6–7 East · 10:00–18:00','ฟรี'],['CP Innovation CoE','ชั้น 2 West · 08:00–20:00',''],['ออดิทอเรียม','รองรับ 390+ ที่นั่ง · สองชั้น','']];
+const L=[['Learning Center · TK Park','ชั้น 3 West · ทุกวัน 09:00–18:00','ฟรี'],['Tech Open Space','ชั้น 6–7 East · ทุกวัน 10:00–18:00','ฟรี'],['CP Innovation Center of Excellence','ชั้น 2 West · ทุกวัน 08:00–20:00',''],['ออดิทอเรียม สองชั้น','รองรับ 388 ที่นั่ง','']];
 S.learn=`<section id="learn" class="c-dark" data-transition="fade">
 <img class="full m-kb" src="/_blob/d" alt="ที่นั่งขั้นบันไดหลากสีสำหรับเรียนรู้และจัดกิจกรรม">
 <div class="shade" style="background:linear-gradient(90deg,rgba(7,16,12,.94) 0%,rgba(7,16,12,.84) 42%,rgba(7,16,12,.0) 78%)"></div>
+<div class="shade" style="height:200px;background:linear-gradient(180deg,rgba(7,16,12,.65),rgba(7,16,12,0))"></div>
 ${run('05 Learn · เรียนรู้')}
 <p class="eyebrow m-fade" style="${A(128,150,900)}">LEARN · เรียนรู้</p>
 <h2 class="title m-up d1" style="${A(128,200,1000)}">พื้นที่เรียนรู้<br>เปิดให้ทุกคน</h2>
 <div style="${A(128,460,1000)}">${L.map(([a,b,f],i)=>`<div class="val m-up d${i+2}" style="margin-top:${i?22:0}px"><p class="vnum">0${i+1}</p><div><h3>${a}${f?`<span class="pill">${f}</span>`:''}</h3><p class="cap">${b}</p></div></div>`).join('')}</div>
-${foot('truedigitalpark.com (Service &amp; Facility), ข่าว 8 ก.ย. 2569')}</section>`;
+${foot('truedigitalpark.com (Service &amp; Facility, Event Space)')}</section>`;
 S.events=`<section id="events" class="c-dark2" data-transition="fade">
 <img class="full m-kb" src="/_blob/ev" alt="" style="opacity:.42;filter:blur(2px)">
 <div class="shade" style="background:radial-gradient(ellipse at 40% 50%,rgba(14,29,23,.35),rgba(7,16,12,.92) 75%)"></div>
