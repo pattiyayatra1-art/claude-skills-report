@@ -12,7 +12,7 @@ fs.mkdirSync(out, { recursive: true });
   for (const id of idx.order) { if (only && !only.includes(id)) continue;
     let h = fs.readFileSync(path.join(dir, 'project/slides', id + '.html'), 'utf8');
     for (const [k, v] of Object.entries(map)) h = h.split(k).join('file://' + path.resolve(v));
-    const page = `<html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0}section{width:1920px;height:1080px;position:relative;overflow:hidden}aside{display:none}x-shape{display:block}x-shape[kind=ellipse]{border-radius:50%}x-shape[kind=rounded]{border-radius:24px}${css}</style></head><body>${h}</body></html>`;
+    const page = `<html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0}*{animation-duration:0.001s!important;animation-delay:0s!important}section{width:1920px;height:1080px;position:relative;overflow:hidden}aside{display:none}x-shape{display:block}x-shape[kind=ellipse]{border-radius:50%}x-shape[kind=rounded]{border-radius:24px}${css}</style></head><body>${h}</body></html>`;
     const tmp = path.resolve(out, '_tmp_' + id + '.html'); fs.writeFileSync(tmp, page); await pg.goto('file://' + tmp, { waitUntil: 'load' }); await pg.waitForTimeout(200); fs.unlinkSync(tmp);
     const f = path.join(out, `slide-${String(++n).padStart(2, '0')}-${id}.png`); await pg.screenshot({ path: f }); console.log(f); }
   await b.close();
