@@ -1,5 +1,7 @@
-# pro-presentation-design-th — SKILL.md backup
+# pro-presentation-design-th — full skill backup
 
-Full copy of `SKILL.md` as of 14 Dec 2026 (includes the reference gate and the Unslop gate).
+Complete copy of the skill folder as of 14 Dec 2026 (31 files, text only, ~450 KB): `SKILL.md`, `references/`, `scripts/`, `templates/`. Includes the reference gate and the Unslop gate.
 
-The live skill lives in the synced plugin directory and may be overwritten on sync. Other skill files (scripts, templates, other references) are not mirrored here except the unslop additions in `../unslop-for-slides/` and the references in `../canva-templates-analysis/`.
+The live skill lives in the synced plugin directory and may be overwritten on sync; this folder and the Notion page "pro-presentation-design-th" are backups. To restore, copy this folder's contents (except this README) back to `skills/pro-presentation-design-th/` of the plugin.
+
+The Unslop additions are also kept separately in `../unslop-for-slides/`. They are based on [heydamir/unslop](https://github.com/heydamir/unslop) (Damir Sokolovsky, CC BY 4.0).

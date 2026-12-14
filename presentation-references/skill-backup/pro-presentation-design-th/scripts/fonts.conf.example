@@ -1,0 +1,2 @@
+<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>
+<alias binding="same"><family>Leelawadee UI</family><prefer><family>Noto Sans</family><family>Noto Sans Thai</family></prefer></alias></fontconfig>
