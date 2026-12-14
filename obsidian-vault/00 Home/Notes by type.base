@@ -1,0 +1,45 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'type != null'
+properties:
+  note.type:
+    displayName: "ชนิด"
+  note.status:
+    displayName: "สถานะ"
+  note.updated:
+    displayName: "อัปเดต"
+views:
+  - type: table
+    name: "ทุกโน้ตตามชนิด"
+    groupBy:
+      property: type
+      direction: ASC
+    sort:
+      - property: updated
+        direction: DESC
+    order:
+      - file.name
+      - type
+      - status
+      - updated
+  - type: table
+    name: "โปรเจกต์"
+    filters:
+      and:
+        - 'type == "project"'
+    sort:
+      - property: file.name
+        direction: ASC
+    order:
+      - file.name
+      - status
+      - updated
+  - type: cards
+    name: "สกิล"
+    filters:
+      and:
+        - 'type == "skill"'
+    order:
+      - file.name
+      - status

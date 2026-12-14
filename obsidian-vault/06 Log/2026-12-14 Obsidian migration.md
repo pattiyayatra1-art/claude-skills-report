@@ -18,10 +18,15 @@ tags: [log, obsidian, notion, migration]
 3. ดึงเนื้อหาจาก Notion (หน้า skill, บันทึก 3 ธ.ค., บันทึก 9 ธ.ค., Hybrid V3.1) + ไฟล์จาก GitHub backup → โน้ตใน `02 Skills`, `03 Projects`, `04 Lessons`
 4. ทำ [[Links index]] ชี้กลับไป Notion / GitHub / Drive
 
+## ตรวจและเพิ่มเติมรอบที่ 2
+- ติดตั้งสกิลทางการ `obsidian-markdown`, `obsidian-bases`, `json-canvas` (MIT, จาก `obsidianmd/obsidian-skills`) ใน session นี้เท่านั้น แล้วตรวจ vault ตามกฎของสกิล: frontmatter ผ่าน YAML ทั้ง 19 โน้ต, ไม่มีลิงก์เสีย, ไม่มี `|` ใน wikilink ในตาราง, แก้ข้อความ `#sN` ที่จะถูกมองเป็นแท็กโดยไม่ตั้งใจ
+- เพิ่ม [[Notes by type.base]] (Bases) และ [[Vault map.canvas]] (Canvas) — ตรวจว่า YAML/JSON ถูกต้องและ canvas ชี้ไฟล์ที่มีอยู่จริง **แต่ยังไม่ได้เปิดดูใน Obsidian จริง**
+- ยืนยันราคา/ฟีเจอร์หลักกับหน้าทางการ (ดู [[Notion vs Obsidian]])
+
 ## ขอบเขต "สิ่งที่เกี่ยวข้อง"
 ย้ายเฉพาะเรื่อง **Presentation / skill / Canva / Unslop** (หัวข้อของ session นี้) ส่วนหน้า Notion อื่น (LINE Bot, รายงานวิจัย, ข้อสอบ IC License, daily AI & Financial Intelligence, รายงานสหกิจ ฯลฯ) **ยังไม่ได้ย้าย** — บอกได้ถ้าต้องการให้ย้ายด้วย
 
 ## ข้อจำกัด
 - หน้า Notion บางหน้า (เช่น 9 ธ.ค.) สรุปย่อลง ไม่ใช่สำเนา 1:1; ไฟล์ pptx/ภาพ ไม่ถูกก๊อปเข้า vault (อยู่ที่ GitHub/Drive)
 - ข้อมูลเปรียบเทียบ Notion/Obsidian เป็นข้อมูลรอง ต้องเช็กราคาทางการก่อนใช้ตัดสินใจ
-- ยังไม่ได้เปิดทดสอบใน Obsidian จริง (ตรวจลิงก์ด้วยสคริปต์)
+- ยังไม่ได้เปิดทดสอบใน Obsidian จริง (ตรวจด้วยสคริปต์และกฎของสกิลทางการเท่านั้น)

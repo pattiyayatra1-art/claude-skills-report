@@ -12,6 +12,10 @@ aliases: [หน้าแรก, Index]
 
 Vault นี้เก็บความรู้ที่ได้จากงานสร้าง Presentation และการพัฒนา skill `pro-presentation-design-th` ใน Notion / GitHub / Google Drive ให้เป็นโน้ตที่เชื่อมโยงกันได้ (ดูวิธีเปิดที่ [[Vault guide]])
 
+## มุมมองอัตโนมัติ
+- [[Notes by type.base]] — ตารางโน้ตทั้งหมดตามชนิด/สถานะ (ต้องเปิดปลั๊กอินหลัก Bases)
+- [[Vault map.canvas]] — แผนผังความสัมพันธ์ระหว่างสกิล โปรเจกต์ และบทเรียน
+
 ## 01 Concepts — หลักการ
 - [[Notion vs Obsidian]] — ต่างกันอย่างไร ใช้หน้าที่ไหน และใช้คู่กันอย่างไร
 - [[Vault guide]] — โครงสร้างโฟลเดอร์ ชนิดโน้ต properties และวิธีเปิด vault

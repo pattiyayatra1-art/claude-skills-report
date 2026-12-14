@@ -1,0 +1,237 @@
+{
+  "nodes": [
+    {
+      "id": "ebce4baa6966616f",
+      "type": "file",
+      "file": "00 Home/Home.md",
+      "x": -150,
+      "y": 0,
+      "width": 300,
+      "height": 80,
+      "color": "6"
+    },
+    {
+      "id": "ae3485fa65c7ef44",
+      "type": "file",
+      "file": "02 Skills/pro-presentation-design-th.md",
+      "x": 300,
+      "y": -260,
+      "width": 340,
+      "height": 80,
+      "color": "4"
+    },
+    {
+      "id": "82c05905f85421b6",
+      "type": "file",
+      "file": "02 Skills/Unslop.md",
+      "x": 750,
+      "y": -380,
+      "width": 300,
+      "height": 80,
+      "color": "4"
+    },
+    {
+      "id": "30ae5e700b8ae177",
+      "type": "file",
+      "file": "02 Skills/Unslop for slides.md",
+      "x": 750,
+      "y": -260,
+      "width": 300,
+      "height": 80,
+      "color": "4"
+    },
+    {
+      "id": "903b74a6291e2475",
+      "type": "file",
+      "file": "02 Skills/Hybrid Real Photo Graphic Pro V3.1.md",
+      "x": 750,
+      "y": -140,
+      "width": 340,
+      "height": 80,
+      "color": "4"
+    },
+    {
+      "id": "51f972cba23899d3",
+      "type": "file",
+      "file": "03 Projects/Supalai annual report deck.md",
+      "x": 300,
+      "y": 40,
+      "width": 340,
+      "height": 80,
+      "color": "2"
+    },
+    {
+      "id": "b10284f7aa27699f",
+      "type": "file",
+      "file": "03 Projects/AI teaching students deck.md",
+      "x": 300,
+      "y": 160,
+      "width": 340,
+      "height": 80,
+      "color": "2"
+    },
+    {
+      "id": "2d57b9d246ed7489",
+      "type": "file",
+      "file": "03 Projects/Canva templates analysis.md",
+      "x": 750,
+      "y": 160,
+      "width": 340,
+      "height": 80,
+      "color": "2"
+    },
+    {
+      "id": "b0bd7478daeee372",
+      "type": "file",
+      "file": "03 Projects/Sponsor deck Thai running 2570.md",
+      "x": 300,
+      "y": 280,
+      "width": 340,
+      "height": 80,
+      "color": "2"
+    },
+    {
+      "id": "b5191d1d8270c5b8",
+      "type": "file",
+      "file": "03 Projects/Skill development log 3 Dec 2569.md",
+      "x": 300,
+      "y": 400,
+      "width": 340,
+      "height": 80,
+      "color": "2"
+    },
+    {
+      "id": "b11a64537c5330f5",
+      "type": "file",
+      "file": "04 Lessons/Presentation design lessons.md",
+      "x": 750,
+      "y": 300,
+      "width": 340,
+      "height": 80,
+      "color": "3"
+    },
+    {
+      "id": "c53cdada5ac27d65",
+      "type": "file",
+      "file": "01 Concepts/Notion vs Obsidian.md",
+      "x": -150,
+      "y": -260,
+      "width": 300,
+      "height": 80,
+      "color": "5"
+    },
+    {
+      "id": "b9f4714c247c8345",
+      "type": "file",
+      "file": "05 Links/Links index.md",
+      "x": -150,
+      "y": 200,
+      "width": 300,
+      "height": 80,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "2db1aac097465f30",
+      "fromNode": "ebce4baa6966616f",
+      "toNode": "ae3485fa65c7ef44",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "สกิลหลัก"
+    },
+    {
+      "id": "bc3a46b9f5b7def9",
+      "fromNode": "ae3485fa65c7ef44",
+      "toNode": "30ae5e700b8ae177",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ด่าน Unslop"
+    },
+    {
+      "id": "f8b77838546e97cb",
+      "fromNode": "30ae5e700b8ae177",
+      "toNode": "82c05905f85421b6",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "label": "ต้นฉบับ"
+    },
+    {
+      "id": "9b1d0d14844f95eb",
+      "fromNode": "ae3485fa65c7ef44",
+      "toNode": "903b74a6291e2475",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "workflow ภาพจริง"
+    },
+    {
+      "id": "6fa127a42d0b3851",
+      "fromNode": "ebce4baa6966616f",
+      "toNode": "51f972cba23899d3",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "โปรเจกต์"
+    },
+    {
+      "id": "fd27f4dfb06abe05",
+      "fromNode": "51f972cba23899d3",
+      "toNode": "30ae5e700b8ae177",
+      "fromSide": "right",
+      "toSide": "bottom",
+      "label": "ใช้ Unslop v2"
+    },
+    {
+      "id": "03c6cd2bb3b4f9fd",
+      "fromNode": "b10284f7aa27699f",
+      "toNode": "2d57b9d246ed7489",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "หลักการจาก Canva"
+    },
+    {
+      "id": "cdb39e34913269ee",
+      "fromNode": "51f972cba23899d3",
+      "toNode": "b11a64537c5330f5",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "9e1e3106e13ac95e",
+      "fromNode": "b10284f7aa27699f",
+      "toNode": "b11a64537c5330f5",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "252f91543a1a157d",
+      "fromNode": "b0bd7478daeee372",
+      "toNode": "b11a64537c5330f5",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "74e6a1166d6fb617",
+      "fromNode": "b5191d1d8270c5b8",
+      "toNode": "b11a64537c5330f5",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "บทเรียน"
+    },
+    {
+      "id": "392157c9e4c5a902",
+      "fromNode": "ebce4baa6966616f",
+      "toNode": "c53cdada5ac27d65",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "label": "หลักการ"
+    },
+    {
+      "id": "000fc4ac8da7ce96",
+      "fromNode": "ebce4baa6966616f",
+      "toNode": "b9f4714c247c8345",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "ลิงก์"
+    }
+  ]
+}

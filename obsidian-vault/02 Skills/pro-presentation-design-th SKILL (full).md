@@ -126,7 +126,7 @@ Visual 20 · Layout 15 · Typography 10 · Color 10 · Image 10 · Storytelling 
 2. Render ทุก var ที่ scale 2 (1920×1080) — รันเบื้องหลัง (~17 ไฟล์ ≈ หลายนาที)
 3. `node scripts/cut.js layers <web>` → base.jpg (พื้นหลังล้วน) + ชิ้นส่วน WebP โปร่ง (diff ระหว่างขั้น → alpha, ครอป bbox) + deck.json (ตำแหน่ง %, effect, เวลา)
 4. `node recon.js <webDir> layers` ยืนยันว่าประกอบกลับ = ต้นฉบับ (mean diff ≈ 1–2, แสดง OK)
-5. หน้าเว็บ `templates/web_player_index.html`: transition 12 แบบ (WAAPI) + Ken Burns ทั้งฉาก + แสงวาบ + ชิ้นส่วนเข้าตาม effect/เวลา + ปุ่ม ‹ ↻ Auto › เต็มจอ, คีย์บอร์ด, ปัด, deep link #sN, reduced-motion
+5. หน้าเว็บ `templates/web_player_index.html`: transition 12 แบบ (WAAPI) + Ken Burns ทั้งฉาก + แสงวาบ + ชิ้นส่วนเข้าตาม effect/เวลา + ปุ่ม ‹ ↻ Auto › เต็มจอ, คีย์บอร์ด, ปัด, deep link `#sN`, reduced-motion
 6. ทดสอบในเครื่อง: `.claude/launch.json` รัน `node serve.js <webDir> 8765` แล้ว preview_start (ลิงก์ claude.ai ต้องล็อกอิน ทดสอบตรงไม่ได้) — ระวังแคช ใส่ `?v=n`
 7. เผยแพร่: Artifact publish พร้อม `files` map (ทุก base/webp/deck.json; ลบไฟล์เก่าด้วย null) ≤ 255 ไฟล์ต่อครั้ง
 - กับดัก: `.loading[hidden]{display:none}` ต้องประกาศเอง (CSS display ทับ attribute hidden); composite แล้ว resize ใน pipeline sharp เดียวกันไม่ได้
