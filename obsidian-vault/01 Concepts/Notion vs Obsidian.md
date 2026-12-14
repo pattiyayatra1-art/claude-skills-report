@@ -7,7 +7,7 @@ updated: 2026-12-14
 tags: [tools, notion, obsidian, knowledge-management, pkm]
 aliases: [Notion เทียบ Obsidian, Obsidian vs Notion]
 source_type: web-research
-confidence: medium
+confidence: high-for-pricing, medium-for-other
 ---
 
 # Notion vs Obsidian
@@ -31,10 +31,13 @@ confidence: medium
 | ปลั๊กอิน/ปรับแต่ง | ปลั๊กอินชุมชน + ธีม + CSS snippet หลักพันรายการ (~8,500 ตามบทความปี 2026) | ไม่มีปลั๊กอินในแอป — ขยายผ่าน API / connections |
 | AI | ไม่มี AI ในตัว (มีปลั๊กอินชุมชน; AI agent ทำงานกับโฟลเดอร์ vault ตรง ๆ ได้) | Notion AI/Agent (แผนสูง), มี MCP connector ทางการ |
 | แพลตฟอร์ม | macOS, Windows, Linux, iOS, Android | Web, macOS, Windows, iOS, Android (ไม่มี Linux app) |
-| ราคา (จากบทความ 2026 ตรวจซ้ำที่เว็บทางการก่อนตัดสินใจ) | แอปฟรี (รวมใช้เชิงพาณิชย์); Sync ≈ $4/เดือน (จ่ายรายปี), Publish ≈ $8/เว็บ/เดือน | แผนฟรี; Plus ≈ $10, Business ≈ $20 /สมาชิก/เดือน; AI อยู่แผนสูง |
+| ราคา (ตรวจกับหน้าทางการแล้ว ดูกล่องด้านล่าง) | แอปฟรี (รวมใช้เชิงพาณิชย์); Sync ≈ $4/เดือน (จ่ายรายปี), Publish ≈ $8/เว็บ/เดือน | แผนฟรี; Plus ≈ $10, Business ≈ $20 /สมาชิก/เดือน; AI อยู่แผนสูง |
 | ความยากตอนเริ่มต้น | ต้องตั้งโครงเอง (โฟลเดอร์/tag/ปลั๊กอิน) | เริ่มง่ายด้วย template แต่ตั้งฐานข้อมูลซับซ้อนได้เร็ว |
 
-> [!warning] ตัวเลขราคาและจำนวนปลั๊กอินมาจากบทความเทียบปี 2026 (ไม่ได้ตรวจจากหน้าราคาทางการ) — ราคาอาจเปลี่ยน ให้เช็กหน้าทางการก่อนซื้อ
+> [!check] ตรวจกับหน้าทางการเมื่อ 14 ธ.ค. 2569
+> **ยืนยันแล้ว** — obsidian.md/pricing: แอปฟรีไม่ต้องสมัคร, ใช้เชิงพาณิชย์ได้โดยไม่บังคับจ่าย (Commercial license $50/ผู้ใช้/ปี เป็นการสนับสนุนที่ไม่บังคับ), Sync $4/ผู้ใช้/เดือน (จ่ายรายปี) มี shared vault + E2E encryption, Publish $8/เว็บ/เดือน (จ่ายรายปี), ส่วนลด 40% นักศึกษา/อาจารย์/NPO · Bases เป็น core plugin (obsidian.md/help/bases)
+> **ยืนยันแล้ว** — notion.com/pricing: Free $0, Plus $10, Business $20 ต่อที่นั่ง/เดือน; Notion AI เป็นแบบทดลองจำกัดบน Free/Plus และมีเครดิตรายเดือนบน Business; ส่งออกทั้งเวิร์กสเปซเป็น HTML/Markdown/CSV; ออฟไลน์เลือกหน้าให้ดาวน์โหลด (Recents/Favorites ดาวน์โหลดอัตโนมัติ); แผน Plus ฟรีสำหรับนักเรียน/ครู (1 สมาชิก)
+> **ยังไม่ได้ตรวจกับหน้าทางการ** (มาจากบทความเทียบเท่านั้น): จำนวนปลั๊กอินชุมชน ~8,500, shared vault สูงสุด ~20 คน, ไม่มีแอป Notion บน Linux, ราคา Sync แบบรายเดือน/แผน Plus
 
 ## 2. หน้าที่ที่เหมาะกับแต่ละตัว
 
