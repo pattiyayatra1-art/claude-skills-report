@@ -28,16 +28,17 @@ confidence: high-for-pricing, medium-for-other
 | การเชื่อมโยงความรู้ | จุดแข็ง: `[[wikilink]]`, backlink, graph view, canvas | มี mention/relation แต่ไม่มี graph view |
 | ฐานข้อมูล | มี **Bases** (ปลั๊กอินหลัก) ทำมุมมองตาราง/รายการ/การ์ด/kanban จาก properties (frontmatter) — ใหม่กว่าและเบากว่า | จุดแข็ง: relation, rollup, formula, form, หลาย view |
 | ทำงานร่วมกัน | จำกัด: shared vault ผ่าน Obsidian Sync (สูงสุด ~20 คน) แต่ไม่มีแก้ร่วมแบบสด ไม่มีสิทธิ์ละเอียด | จุดแข็ง: เรียลไทม์, คอมเมนต์, teamspace, guest, สิทธิ์ละเอียด |
-| ปลั๊กอิน/ปรับแต่ง | ปลั๊กอินชุมชน + ธีม + CSS snippet หลักพันรายการ (~8,500 ตามบทความปี 2026) | ไม่มีปลั๊กอินในแอป — ขยายผ่าน API / connections |
+| ปลั๊กอิน/ปรับแต่ง | ปลั๊กอินชุมชน + ธีม + CSS snippet — ไดเรกทอรีทางการ (community.obsidian.md) แสดง 11,470 ปลั๊กอิน + 1,066 ธีม ณ ต้น ธ.ค. 2569 (ตัวเลขเพิ่มเรื่อย ๆ) | ไม่มีปลั๊กอินในแอป — ขยายผ่าน API / connections |
 | AI | ไม่มี AI ในตัว (มีปลั๊กอินชุมชน; AI agent ทำงานกับโฟลเดอร์ vault ตรง ๆ ได้) | Notion AI/Agent (แผนสูง), มี MCP connector ทางการ |
-| แพลตฟอร์ม | macOS, Windows, Linux, iOS, Android | Web, macOS, Windows, iOS, Android (ไม่มี Linux app) |
+| แพลตฟอร์ม | macOS, Windows, Linux, iOS, Android | Web, macOS, Windows, iOS, Android และมี Notion Desktop for Linux แบบ Flatpak (v7.46.0, 30 พ.ย. 2569) บนโดเมนของ Notion — แต่หน้า Help ยังเขียนว่าไม่มีแอป Linux จึงขัดกันเอง |
 | ราคา (ตรวจกับหน้าทางการแล้ว ดูกล่องด้านล่าง) | แอปฟรี (รวมใช้เชิงพาณิชย์); Sync ≈ $4/เดือน (จ่ายรายปี), Publish ≈ $8/เว็บ/เดือน | แผนฟรี; Plus ≈ $10, Business ≈ $20 /สมาชิก/เดือน; AI อยู่แผนสูง |
 | ความยากตอนเริ่มต้น | ต้องตั้งโครงเอง (โฟลเดอร์/tag/ปลั๊กอิน) | เริ่มง่ายด้วย template แต่ตั้งฐานข้อมูลซับซ้อนได้เร็ว |
 
 > [!check] ตรวจกับหน้าทางการเมื่อ 14 ธ.ค. 2569
 > **ยืนยันแล้ว** — obsidian.md/pricing: แอปฟรีไม่ต้องสมัคร, ใช้เชิงพาณิชย์ได้โดยไม่บังคับจ่าย (Commercial license $50/ผู้ใช้/ปี เป็นการสนับสนุนที่ไม่บังคับ), Sync $4/ผู้ใช้/เดือน (จ่ายรายปี) มี shared vault + E2E encryption, Publish $8/เว็บ/เดือน (จ่ายรายปี), ส่วนลด 40% นักศึกษา/อาจารย์/NPO · Bases เป็น core plugin (obsidian.md/help/bases)
 > **ยืนยันแล้ว** — notion.com/pricing: Free $0, Plus $10, Business $20 ต่อที่นั่ง/เดือน; Notion AI เป็นแบบทดลองจำกัดบน Free/Plus และมีเครดิตรายเดือนบน Business; ส่งออกทั้งเวิร์กสเปซเป็น HTML/Markdown/CSV; ออฟไลน์เลือกหน้าให้ดาวน์โหลด (Recents/Favorites ดาวน์โหลดอัตโนมัติ); แผน Plus ฟรีสำหรับนักเรียน/ครู (1 สมาชิก)
-> **ยังไม่ได้ตรวจกับหน้าทางการ** (มาจากบทความเทียบเท่านั้น): จำนวนปลั๊กอินชุมชน ~8,500, shared vault สูงสุด ~20 คน, ไม่มีแอป Notion บน Linux, ราคา Sync แบบรายเดือน/แผน Plus
+> **ยืนยันเพิ่มเมื่อ 14 ธ.ค. 2569 (รอบสอง)** — help.obsidian.md/sync/collaborate และ FAQ: shared vault สูงสุด 20 คน ทุกคนต้องมี Sync ของตัวเอง ไม่มีแก้ไฟล์เดียวกันแบบสด ไม่มีสิทธิ์ละเอียด · obsidian.md/sync: Standard $4 (1 vault, 1 GB, ไฟล์ละ 5 MB, ประวัติ 1 เดือน), Plus $8 (10 vault, 10 GB, ไฟล์ละ 200 MB, ประวัติ 12 เดือน) ต่อเดือนแบบจ่ายรายปี · help Canvas: มีหัวข้อใช้ Canvas บนมือถือ (ส่งออกเป็นรูปทำได้เฉพาะเดสก์ท็อป) · community.obsidian.md: 11,470 ปลั๊กอิน/1,066 ธีม (GPT รายงาน 11,651 ในเวลาต่างกัน ตัวเลขเปลี่ยนตลอด) · app.linux-packages.notion.com: แอป Linux (Flatpak) ของ Notion มีจริง
+> **ยังไม่ได้ตรวจกับหน้าทางการ**: ราคา Sync แบบจ่ายรายเดือน (บทความรองบอก $5/$10 แต่หน้าทางการที่ดึงมาแสดงเฉพาะราคารายปี), Bases บนมือถือ, ตัวเลข ~8,500 ในบทความเดิมถือว่าล้าสมัย
 
 ## 2. หน้าที่ที่เหมาะกับแต่ละตัว
 

@@ -23,6 +23,11 @@ tags: [log, obsidian, notion, migration]
 - เพิ่ม [[Notes by type.base]] (Bases) และ [[Vault map.canvas]] (Canvas) — ตรวจว่า YAML/JSON ถูกต้องและ canvas ชี้ไฟล์ที่มีอยู่จริง **แต่ยังไม่ได้เปิดดูใน Obsidian จริง**
 - ยืนยันราคา/ฟีเจอร์หลักกับหน้าทางการ (ดู [[Notion vs Obsidian]])
 
+## รอบที่ 3 (ประสานกับ ChatGPT ผ่าน Notion)
+- ChatGPT อ่านและตรวจ vault ผ่าน Git ได้ แต่เปิดใน Obsidian จริงหรือเข้า vault ของผู้ใช้ไม่ได้ (รายงานผ่านหน้า handoff) → การเปิดใน Obsidian จริงยังค้าง
+- ตรวจข้อมูลซ้ำกับหน้าทางการ: แก้จำนวนปลั๊กอิน (11,470 ไม่ใช่ ~8,500) และเรื่องแอป Notion บน Linux (มี Flatpak ทางการ) ใน [[Notion vs Obsidian]]
+- repo ที่เก็บ vault เป็น **สาธารณะ** → ไม่ย้ายหน้า Notion ส่วนตัวอื่น (LINE Bot, ข้อสอบ, งานวิจัย ฯลฯ) เข้า repo
+
 ## ขอบเขต "สิ่งที่เกี่ยวข้อง"
 ย้ายเฉพาะเรื่อง **Presentation / skill / Canva / Unslop** (หัวข้อของ session นี้) ส่วนหน้า Notion อื่น (LINE Bot, รายงานวิจัย, ข้อสอบ IC License, daily AI & Financial Intelligence, รายงานสหกิจ ฯลฯ) **ยังไม่ได้ย้าย** — บอกได้ถ้าต้องการให้ย้ายด้วย
 
