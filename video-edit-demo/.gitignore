@@ -1,0 +1,3 @@
+# Rendered media contains third-party footage (watermarked TikTok clip): keep local, never push to this public repo.
+*.mp4
+*.png
