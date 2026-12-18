@@ -1,4 +1,7 @@
 {
+  "model": "sonnet",
+  "effortLevel": "medium",
+  "promptSuggestionEnabled": false,
   "extraKnownMarketplaces": {
     "hyperframes": {
       "source": {
