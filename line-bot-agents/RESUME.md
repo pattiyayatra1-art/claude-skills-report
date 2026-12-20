@@ -12,13 +12,13 @@ Answer the owner (WA) in Thai.
 |---|---|
 | Sheet `LINE Bot Hub` + Drive folders `images` / `docs` / `secure` (personal Gmail) | Created |
 | Make history (169 messages) in the `events` tab | Migrated. `make:` ids, status `done`, verified against the source |
-| Notion `Task Hub (LINE Bot Hub)` | Created, empty |
-| Apps Script code (receiver + Classroom) | Written. `node --test tests/*.test.js` passes 24/24 |
-| Teams fetcher | Written. `node test/run_tests.js` passes 10/10 offline. Never run against the real Teams site |
-| Subagents `.claude/agents/*` + RUNBOOK + trigger prompt | Written |
+| Notion `Task Hub (LINE Bot Hub)` | Created. Holds one closed test page `[ทดสอบระบบ]` (status ไม่ทำ) that can be deleted |
+| Apps Script code (receiver + Classroom) | `node --test tests/*.test.js` passes 24/24 |
+| Teams scripts | `node test/run_tests.js` passes 11/11. Microsoft hosts allowed in this environment. The real login page was checked with a fake account: email → password → "wrong password" detected, no state saved |
+| Claude cycle, live end-to-end test (2026-12-20) | Passed against the real Sheet, Notion, Calendar and Drive: triage → Task Hub → Calendar (reminders 7 d / 1 d) → approval → doc-builder .docx (private) → QA answer from migrated messages → steward log + weekly page; re-upsert stayed `unchanged`. Test rows, outbox rows, decision and calendar event removed. Bugs fixed: duplicate course in calendar titles; login could save a signed-out session; outbox backlog before an owner is set |
+| Scheduled task `LINE Bot Hub` | Created: `CRON_TZ=Asia/Bangkok 49 6,11,16,20 * * *`, fresh session per run. **It stores no connectors**: the owner must add Google Sheets, Google Drive, Google Calendar and Notion to it in claude.ai (Code > Routines). Until then each run stops with "connectors missing" |
 | Owner deploys Apps Script (SETUP_TH.md steps 1–6) | **Waiting for the owner** |
-| Scheduled task 4 runs a day | **Not created.** Create it after the deploy (step 7) |
-| Microsoft hosts in the network allowlist + first Teams login | **Not done** (step 8) |
+| First real Teams login | **Waiting for the owner's password in chat** (RUNBOOK §Teams re-login) |
 | Make scenarios off, Make Core cancelled before 2027-01-19 | **Owner, after 1–2 days on the new system** |
 
 ## Next steps (in order)
@@ -28,21 +28,11 @@ Answer the owner (WA) in Thai.
    - New rows (not `make:`) appear in `events`.
    - `log` has no ERROR rows.
    - The `classroom` tab has rows.
-2. Create the scheduled task:
-   - Prompt: `claude/TRIGGER_PROMPT.md`, with the private `IDS:` block appended. Find the ids by name; never
-     commit them.
-   - Schedule: `CRON_TZ=Asia/Bangkok`, 4 runs a day at 07, 12, 17 and 21, with jittered minutes.
-   - A fresh session per run.
-   - Connectors: Google Sheets, Google Drive, Google Calendar and Notion.
-3. Teams:
-   - Propose adding the Microsoft login and Teams hosts to the environment with `update_environment`.
-   - Run the RUNBOOK's Teams re-login.
-   - Then do one real `teams_fetch.js` run. Fix the selectors if the real page differs from the fixtures.
-4. Run one cycle by hand and check what it changed:
-   - The Notion Task Hub.
-   - Google Calendar.
-   - The `outbox` tab.
-5. Tell the owner to turn off Make and cancel Make Core.
+2. Confirm the scheduled task has its four connectors, then fire it once and read its result.
+3. Teams login with the owner's password (env `TEAMS_PW` only), then one real `teams_fetch.js` run. The
+   Assignments page may need more Microsoft hosts or selector fixes; the fetch reports `no_items_detected` with a
+   screenshot if so.
+4. Tell the owner to turn off Make and cancel Make Core.
 
 ## Known caveats
 
