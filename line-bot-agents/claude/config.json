@@ -1,0 +1,34 @@
+{
+  "sheet_id": "FROM_PROMPT",
+  "notion_task_hub_data_source": "FROM_PROMPT",
+  "notion_agent_handoff_data_source": "FROM_PROMPT",
+  "drive_docs_folder_id": "FROM_PROMPT",
+  "drive_secure_folder_id": "FROM_PROMPT",
+  "teams_state_file_id": "FROM_PROMPT",
+  "guides_folder_id": "FROM_PROMPT",
+  "calendar_id": "primary",
+  "owner_name": "วา",
+  "timezone": "Asia/Bangkok",
+  "settings": {
+    "run_slots": [
+      "07:00",
+      "12:00",
+      "17:00",
+      "21:00"
+    ],
+    "brief_slot": "07:00",
+    "teams_slots": [
+      "07:00",
+      "17:00"
+    ],
+    "weekly_health_slot": "Sun 21:00",
+    "urgent_hours": 48,
+    "max_outbox_text_per_run": 8,
+    "max_events_per_run": 60,
+    "max_classroom_per_run": 30,
+    "max_docs_per_run": 2,
+    "triage_min_confidence": 0.6,
+    "teams_url": "https://assignments.edu.cloud.microsoft/"
+  },
+  "_ids_note": "Real ids are private: they come from the IDS block of the scheduled-task prompt (or are found by name, RUNBOOK section 1). Never write real ids into this public repo."
+}

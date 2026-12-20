@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * teams_login.js — one-time interactive login for Teams Assignments, run from a chat session.
+ *
+ * Usage (password only via env, only for this one command, never written to disk):
+ *   TEAMS_PW='...' node teams_login.js --email <student email> --state <out storage_state.json>
+ *        [--url <assignments url>] [--debug-dir <dir>] [--mfa-wait 120] [--otc-file <path>] [--timeout 300]
+ *
+ * Progress lines on stdout (never secrets):
+ *   STEP email_submitted | STEP password_submitted | MFA_NUMBER 42 | MFA_APPROVE_PUSH | MFA_CODE_REQUIRED
+ *   STEP stay_signed_in_yes | STATE_SAVED <path> | UNKNOWN_PAGE screenshot=<path>
+ *
+ * Exit codes: 0 ok, 2 wrong password / user unknown, 3 MFA timeout, 4 unknown page (screenshot path printed),
+ *             5 playwright missing, 6 bad arguments / TEAMS_PW not set.
+ *
+ * MFA: number matching → prints the 2-digit number, waits up to --mfa-wait seconds for approval in Authenticator.
+ *      One-time code (SMS/app code) → prints MFA_CODE_REQUIRED and waits for the code to appear in --otc-file
+ *      (the file is read once and deleted). Without --otc-file this exits 4.
+ */
+
+const fs = require('fs');
+const { DEFAULT_URL, loadPlaywright, parseArgs, makeDebugDir, saveStorageStateAtomic, isLoginUrl } = require('./common');
+
+const say = (line) => console.log(line);
+const FORBIDDEN_LOGIN_CLICK = /turn\s*in|hand\s*in|ส่งงาน/i;
+
+// Detects which screen we are on, across all frames.
+async function detect(page, targetOrigin) {
+  const url = page.url();
+  for (const frame of page.frames()) {
+    let r;
+    try {
+      r = await frame.evaluate(() => {
+        const vis = (el) => !!el && el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
+        const q = (s) => Array.from(document.querySelectorAll(s)).find(vis) || null;
+        const text = (document.body && document.body.innerText) || '';
+        const num = q('#idRichContext_DisplaySign, [data-testid="displaySign"], .displaySign');
+        return {
+          errorPw: !!q('#passwordError, #errorText:not(:empty), #usernameError, [role="alert"]')
+            && /incorrect|wrong|doesn.?t exist|not exist|ไม่ถูกต้อง|ไม่มีอยู่|invalid/i.test(text),
+          number: num ? (num.innerText || '').trim() : null,
+          otc: !!q('input[name="otc"], input[autocomplete="one-time-code"], #idTxtBx_SAOTCC_OTC'),
+          push: /approve (the )?sign.?in request|open your authenticator|อนุมัติคำขอลงชื่อเข้าใช้/i.test(text),
+          kmsi: !!q('#KmsiCheckboxField, #KmsiDescription') || /stay signed in\?|ลงชื่อเข้าใช้ค้างไว้/i.test(text),
+          email: !!q('input[name="loginfmt"], input[type="email"]'),
+          password: !!q('input[type="password"]'),
+        };
+      });
+    } catch (_) { continue; }
+    if (r.errorPw) return { state: 'error_pw', frame };
+    if (r.number && /^\d{1,3}$/.test(r.number)) return { state: 'mfa_number', number: r.number, frame };
+    if (r.otc) return { state: 'otc', frame };
+    if (r.push) return { state: 'mfa_push', frame };
+    if (r.kmsi) return { state: 'kmsi', frame };
+    if (r.password) return { state: 'password', frame };
+    if (r.email) return { state: 'email', frame };
+  }
+  let origin = '';
+  try { origin = new URL(url).origin; } catch (_) { /* ignore */ }
+  if (origin === targetOrigin && !isLoginUrl(url)) return { state: 'done' };
+  return { state: 'unknown' };
+}
+
+async function clickPrimary(frame, namesRe) {
+  const candidates = [
+    frame.locator('#idSIButton9'),
+    frame.getByRole('button', { name: namesRe }),
+    frame.locator('input[type="submit"]'),
+    frame.locator('button[type="submit"]'),
+  ];
+  for (const loc of candidates) {
+    const el = loc.first();
+    if (await el.isVisible().catch(() => false)) {
+      const label = await el.evaluate((n) => `${n.innerText || ''} ${n.value || ''}`).catch(() => '');
+      if (FORBIDDEN_LOGIN_CLICK.test(label)) continue;
+      await el.click({ timeout: 5000 });
+      return true;
+    }
+  }
+  return false;
+}
+
+async function main() {
+  let args;
+  try {
+    args = parseArgs(process.argv.slice(2), {
+      email: null, state: null, url: DEFAULT_URL, debugDir: null, mfaWait: '120', otcFile: null, timeout: '300', headed: false,
+    });
+  } catch (e) { console.error(`ERROR ${e.message}`); process.exit(6); }
+  const pw = process.env.TEAMS_PW;
+  if (!args.email || !args.state) { console.error('usage: TEAMS_PW=... node teams_login.js --email <email> --state <state.json>'); process.exit(6); }
+  if (!pw) { console.error('ERROR TEAMS_PW is not set'); process.exit(6); }
+  delete process.env.TEAMS_PW; // do not leak into child processes
+
+  const targetOrigin = new URL(args.url).origin;
+  const mfaWaitMs = (parseInt(args.mfaWait, 10) || 120) * 1000;
+  const overallDeadline = Date.now() + (parseInt(args.timeout, 10) || 300) * 1000;
+
+  const { chromium } = loadPlaywright();
+  const browser = await chromium.launch({ headless: !args.headed });
+  const context = await browser.newContext({ locale: 'en-US', timezoneId: 'Asia/Bangkok', viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+
+  const exitWith = async (code, line) => {
+    if (line) say(line);
+    await browser.close().catch(() => {});
+    process.exit(code);
+  };
+  const unknown = async (why) => {
+    const dir = makeDebugDir(args.debugDir);
+    const shot = `${dir}/login-unknown.png`;
+    await page.screenshot({ path: shot, fullPage: true }).catch(() => {});
+    say(`UNKNOWN_PAGE screenshot=${shot} reason=${why}`);
+    await exitWith(4);
+  };
+
+  try {
+    await page.goto(args.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  } catch (e) { await unknown(`goto_failed:${e.message.split('\n')[0].slice(0, 80)}`); }
+
+  let lastState = null; let stateSince = Date.now(); let emailDone = false; let pwDone = false; let mfaPrinted = null;
+  while (Date.now() < overallDeadline) {
+    const d = await detect(page, targetOrigin);
+    if (d.state !== lastState) { lastState = d.state; stateSince = Date.now(); }
+    const inStateMs = Date.now() - stateSince;
+
+    switch (d.state) {
+      case 'done': {
+        if (!emailDone && !pwDone && inStateMs < 10000) break; // app may still redirect to login
+        await page.waitForTimeout(3000); // let the app set its cookies / tokens
+        const again = await detect(page, targetOrigin);
+        if (again.state !== 'done') break;
+        await saveStorageStateAtomic(context, args.state);
+        await exitWith(0, `STATE_SAVED ${args.state}`);
+        break;
+      }
+      case 'error_pw':
+        await exitWith(2, 'WRONG_PASSWORD_OR_USER');
+        break;
+      case 'email':
+        if (!emailDone || inStateMs > 8000) {
+          const input = d.frame.locator('input[name="loginfmt"], input[type="email"]').first();
+          await input.fill(args.email);
+          if (!(await clickPrimary(d.frame, /^(next|ถัดไป|continue|ดำเนินการต่อ)$/i))) await input.press('Enter');
+          emailDone = true; stateSince = Date.now();
+          say('STEP email_submitted');
+        }
+        break;
+      case 'password':
+        if (!pwDone || inStateMs > 8000) {
+          if (pwDone) { await exitWith(2, 'WRONG_PASSWORD_OR_USER'); break; } // still on password page after submit
+          const user = d.frame.locator('input[type="email"], input[name="UserName"], input[name="username"]').first();
+          if (await user.isVisible().catch(() => false) && !(await user.inputValue().catch(() => ''))) await user.fill(args.email);
+          const input = d.frame.locator('input[type="password"]').first();
+          await input.fill(pw);
+          await input.press('Enter');
+          pwDone = true; stateSince = Date.now();
+          say('STEP password_submitted');
+        }
+        break;
+      case 'mfa_number':
+        if (mfaPrinted !== d.number) { say(`MFA_NUMBER ${d.number}`); mfaPrinted = d.number; }
+        if (inStateMs > mfaWaitMs) await exitWith(3, 'MFA_TIMEOUT');
+        break;
+      case 'mfa_push':
+        if (mfaPrinted !== 'push') { say('MFA_APPROVE_PUSH'); mfaPrinted = 'push'; }
+        if (inStateMs > mfaWaitMs) await exitWith(3, 'MFA_TIMEOUT');
+        break;
+      case 'otc': {
+        if (mfaPrinted !== 'otc') { say('MFA_CODE_REQUIRED'); mfaPrinted = 'otc'; }
+        if (!args.otcFile) { await unknown('otc_required_without_otc_file'); break; }
+        if (fs.existsSync(args.otcFile)) {
+          const code = fs.readFileSync(args.otcFile, 'utf8').trim();
+          fs.unlinkSync(args.otcFile);
+          const input = d.frame.locator('input[name="otc"], input[autocomplete="one-time-code"], #idTxtBx_SAOTCC_OTC').first();
+          await input.fill(code);
+          await input.press('Enter');
+          say('STEP code_submitted');
+        } else if (inStateMs > mfaWaitMs) await exitWith(3, 'MFA_TIMEOUT');
+        break;
+      }
+      case 'kmsi': {
+        const dont = d.frame.locator('#KmsiCheckboxField').first();
+        if (await dont.isVisible().catch(() => false)) await dont.check().catch(() => {});
+        if (await clickPrimary(d.frame, /^(yes|ใช่)$/i)) say('STEP stay_signed_in_yes');
+        else if (inStateMs > 10000) await unknown('kmsi_button_not_found');
+        break;
+      }
+      default:
+        if (inStateMs > 25000) await unknown('unrecognised_page');
+    }
+    await page.waitForTimeout(700);
+  }
+  await unknown('overall_timeout');
+}
+
+if (require.main === module) main().catch(async (e) => { console.log(`UNKNOWN_PAGE reason=${e.message.split('\n')[0].slice(0, 120)}`); process.exit(4); });
