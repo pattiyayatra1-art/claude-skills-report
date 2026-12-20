@@ -264,11 +264,16 @@ function load(relFile, opts) {
     ScriptApp: script.ScriptApp,
     Utilities: makeUtilities(),
     Logger: mocks.Logger,
-    Classroom: opts.Classroom
+    Classroom: opts.Classroom,
+    HtmlService: {
+      createHtmlOutput: (h) => ({ html: String(h), setTitle() { return this; }, addMetaTag() { return this; }, getContent() { return this.html; } })
+    }
   };
   vm.createContext(context);
-  const file = path.join(__dirname, '..', relFile);
-  vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: relFile });
+  for (const rel of [relFile].concat(opts.extraFiles || [])) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'), context, { filename: rel });
+  }
+  if (opts.extraSource) vm.runInContext(opts.extraSource, context, { filename: 'Local.gs' });
   return { ctx: context, mocks };
 }
 
