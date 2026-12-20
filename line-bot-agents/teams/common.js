@@ -8,6 +8,9 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DEFAULT_URL = 'https://assignments.edu.cloud.microsoft/';
+// The Assignments app shows a blank page to a signed-out browser instead of redirecting to login, so
+// teams_login.js starts here (it always redirects to the Microsoft login) and opens DEFAULT_URL afterwards.
+const LOGIN_START_URL = 'https://www.office.com/login';
 // Documented fallbacks (unverified against the real tenant, try in this order):
 //   1. https://assignments.edu.cloud.microsoft/            (default, standalone Assignments web app)
 //   2. https://teams.microsoft.com/v2/                       (Teams web; open the Assignments app from the left rail)
@@ -195,6 +198,6 @@ function parseDue(text, now = new Date()) {
 }
 
 module.exports = {
-  DEFAULT_URL, FALLBACK_URLS, FORBIDDEN_CLICK_RE, loadPlaywright, parseArgs, makeDebugDir, writeJsonAtomic,
+  DEFAULT_URL, LOGIN_START_URL, FALLBACK_URLS, FORBIDDEN_CLICK_RE, loadPlaywright, parseArgs, makeDebugDir, writeJsonAtomic,
   saveStorageStateAtomic, isLoginUrl, safeClick, sha1, parseDue,
 };

@@ -188,6 +188,10 @@ The brief counts as one text row.
 
 ## 11. Write results back
 
+0. **No owner yet:** if `config.owner_user_id` is empty (Apps Script deployed but `/owner` not sent, or not
+   deployed at all), append NO outbox rows this run. Tasks, Calendar and row statuses are still written. Add
+   `outbox skipped: owner_user_id empty (<n> rows)` to the steward summary. This prevents a backlog of briefs
+   being pushed all at once when the owner is set later.
 1. Append all queued outbox rows in ONE `append_values` call to `outbox!A:G`:
    `out_id = out-<yyyyMMddHHmmss>-<n>` (n = 1..k in this run), `created_at = NOW`, `kind`, `payload`,
    `status = pending`, empty F, G. Before appending, drop any row whose `kind+payload` already exists in the

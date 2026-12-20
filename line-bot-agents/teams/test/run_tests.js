@@ -35,6 +35,8 @@ const app = http.createServer((req, res) => {
     res.writeHead(302, { 'set-cookie': 'sess=valid; Path=/; Max-Age=86400', location: '/assignments' });
     res.end(); return;
   }
+  // Like the real Assignments app: a signed-out visit gets a blank page, not a redirect to login.
+  if (u.pathname === '/blank-app') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<html><body></body></html>'); return; }
   const authed = cookies(req).sess === 'valid';
   if (!authed) {
     res.writeHead(302, { location: `http://localhost:${loginPort}/login.html?back=${encodeURIComponent(`http://127.0.0.1:${appPort}`)}` });
@@ -193,6 +195,14 @@ async function main() {
     const out = path.join(tmp, 'l2-out.json');
     const f = await run('teams_fetch.js', ['--state', state, '--out', out, '--url', `${base}/assignments`, '--now', NOW, '--no-tabs']);
     assert.strictEqual(f.code, 0, `fetch exit ${f.code} ${f.out}`);
+  });
+
+  await test('login: signed-out app shows a blank page (no redirect) → never saved as a session', async () => {
+    const state = path.join(tmp, 'l3.json');
+    const r = await run('teams_login.js', ['--email', 'student@example.ac.th', '--state', state, '--url', `${base}/blank-app`, '--timeout', '60', '--debug-dir', path.join(tmp, 'dbg3')], { TEAMS_PW: TEST_PW });
+    assert.strictEqual(r.code, 4, `exit ${r.code} ${r.out} ${r.err}`);
+    assert.ok(/target_reached_without_login/.test(r.out), r.out);
+    assert.ok(!fs.existsSync(state), 'state must not be saved without a real sign-in');
   });
 
   await test('safety: no Turn in / Submit control was ever clicked', async () => {

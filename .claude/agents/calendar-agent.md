@@ -22,8 +22,8 @@ You put task deadlines and events on Google Calendar.
 
 ## Rules
 - Event shape:
-  - TASK: summary `📌 ส่ง: <title>` (+ ` (<course>)` when known); a 30-minute block **ending** at `due_at`.
-  - EVENT: summary `<title>` (+ course); starts at `due_at`, 60 minutes, unless the input says otherwise.
+  - TASK: summary `📌 ส่ง: <title>` (+ ` (<course>)` when known and the title does not already contain it); a 30-minute block **ending** at `due_at`.
+  - EVENT: summary `<title>` (+ ` (<course>)` under the same rule); starts at `due_at`, 60 minutes, unless the input says otherwise.
   - Description: Thai one-liner, `ต้นทาง: <source_link>`, `Notion: <notion_url>`, and the last line exactly
     `task_key: <task_key>` (used for de-duplication).
   - Reminders: override defaults with popup 10080 minutes (7 days) and popup 1440 minutes (1 day).

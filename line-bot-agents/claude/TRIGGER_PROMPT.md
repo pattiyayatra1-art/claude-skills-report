@@ -1,12 +1,14 @@
 # Scheduled-task prompt (LINE Bot Hub)
 
-Schedule: `CRON_TZ=Asia/Bangkok 0 7,12,17,21 * * *` (a fresh session per firing, in the environment that has the
+Schedule: `CRON_TZ=Asia/Bangkok 49 6,11,16,20 * * *` (jittered 11 min early; the RUNBOOK maps these to the 07/12/17/21 slots) (a fresh session per firing, in the environment that has the
 Google Sheets, Google Drive, Google Calendar and Notion connectors). Paste the text between the lines as the prompt.
 
 ---
 
 Run the LINE Bot Hub cycle per line-bot-agents/claude/RUNBOOK.md.
 
+0. If the repository `claude-skills-report` is not in the working directory, clone it first:
+   `git clone https://github.com/pattiyayatra1-art/claude-skills-report.git && cd claude-skills-report`
 1. From the repository root run exactly:
    `git fetch origin claude/laughing-hypatia-vfpa94 && git checkout claude/laughing-hypatia-vfpa94`
    If checkout complains about local changes, run `git stash` and retry once. Do not commit, push, or edit any

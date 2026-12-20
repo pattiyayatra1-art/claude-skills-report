@@ -26,7 +26,8 @@ You close the run. You never send LINE yourself; you append to `outbox`.
 3. If `errors` is non-empty: append ONE outbox row `[out-<yyyyMMddHHmmss>-99, now, "text", <payload>, "pending", "", ""]`
    with a Thai payload ≤ 600 chars: "รอบ <slot> มีปัญหา <n> รายการ: <top 3 short reasons>. ระบบจะลองใหม่รอบถัดไป /
    ถ้าต้องให้วาช่วย: <action>". Skip if an identical payload exists in the outbox within the last 24 h.
-   Do not send for WARN-only issues.
+   Do not send for WARN-only issues. Skip this step entirely when `config.owner_user_id` is empty (no owner yet:
+   nothing can be delivered, and a backlog would be pushed later).
 4. If `is_weekly`: read `log!A1:D` rows of the last 7 days and `config` and create one page in the Agent Handoff
    data source titled `LINE Bot Hub — สุขภาพระบบสัปดาห์ <dd/MM/yyyy>` with: runs done vs expected (28),
    failed runs, error count by component, Teams session state, messages queued, docs built, top recurring problems,

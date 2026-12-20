@@ -20,7 +20,7 @@
  */
 
 const fs = require('fs');
-const { DEFAULT_URL, loadPlaywright, parseArgs, makeDebugDir, saveStorageStateAtomic, isLoginUrl } = require('./common');
+const { DEFAULT_URL, LOGIN_START_URL, loadPlaywright, parseArgs, makeDebugDir, saveStorageStateAtomic, isLoginUrl } = require('./common');
 
 const say = (line) => console.log(line);
 const FORBIDDEN_LOGIN_CLICK = /turn\s*in|hand\s*in|ส่งงาน/i;
@@ -85,7 +85,7 @@ async function main() {
   let args;
   try {
     args = parseArgs(process.argv.slice(2), {
-      email: null, state: null, url: DEFAULT_URL, debugDir: null, mfaWait: '120', otcFile: null, timeout: '300', headed: false,
+      email: null, state: null, url: DEFAULT_URL, start: null, debugDir: null, mfaWait: '120', otcFile: null, timeout: '300', headed: false,
     });
   } catch (e) { console.error(`ERROR ${e.message}`); process.exit(6); }
   const pw = process.env.TEAMS_PW;
@@ -116,8 +116,22 @@ async function main() {
   };
 
   try {
-    await page.goto(args.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    // Signed-out Assignments renders a blank page (no redirect), so begin at a URL that always asks to log in.
+    const startUrl = args.start || (args.url === DEFAULT_URL ? LOGIN_START_URL : args.url);
+    await page.goto(startUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
   } catch (e) { await unknown(`goto_failed:${e.message.split('\n')[0].slice(0, 80)}`); }
+
+  // Open the target app with the new sign-in cookies, check it did not bounce back to login, save the state.
+  const finishAtTarget = async () => {
+    if (new URL(page.url()).origin !== targetOrigin) {
+      try { await page.goto(args.url, { waitUntil: 'domcontentloaded', timeout: 45000 }); } catch (_) { /* checked below */ }
+    }
+    await page.waitForTimeout(8000); // let the app finish its silent sign-in and set its tokens
+    if (isLoginUrl(page.url())) { await unknown('target_redirected_to_login_after_signin'); return; }
+    const rendered = await page.evaluate(() => ((document.body && document.body.innerText) || '').trim().length > 0).catch(() => false);
+    await saveStorageStateAtomic(context, args.state);
+    await exitWith(0, `STATE_SAVED ${args.state} app=${rendered ? 'rendered' : 'blank'}`);
+  };
 
   let lastState = null; let stateSince = Date.now(); let emailDone = false; let pwDone = false; let mfaPrinted = null;
   while (Date.now() < overallDeadline) {
@@ -127,12 +141,9 @@ async function main() {
 
     switch (d.state) {
       case 'done': {
-        if (!emailDone && !pwDone && inStateMs < 10000) break; // app may still redirect to login
-        await page.waitForTimeout(3000); // let the app set its cookies / tokens
-        const again = await detect(page, targetOrigin);
-        if (again.state !== 'done') break;
-        await saveStorageStateAtomic(context, args.state);
-        await exitWith(0, `STATE_SAVED ${args.state}`);
+        // Never trust a target page we reached without signing in: a signed-out app can look "loaded".
+        if (!pwDone) { if (inStateMs > 25000) await unknown('target_reached_without_login'); break; }
+        await finishAtTarget();
         break;
       }
       case 'error_pw':
@@ -188,6 +199,8 @@ async function main() {
         break;
       }
       default:
+        // Signed in and left the login pages (e.g. the office.com landing page): open the target app.
+        if (pwDone && !isLoginUrl(page.url()) && inStateMs > 3000) { await finishAtTarget(); break; }
         if (inStateMs > 25000) await unknown('unrecognised_page');
     }
     await page.waitForTimeout(700);
