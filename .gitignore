@@ -1,3 +1,4 @@
 
 # deploy-time secrets for the setup page (never commit)
 line-bot-agents/apps-script/**/Local.gs
+line-bot-agents/apps-script/tools/pkce.json

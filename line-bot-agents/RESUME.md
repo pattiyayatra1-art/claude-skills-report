@@ -13,11 +13,12 @@ Answer the owner (WA) in Thai.
 | Sheet `LINE Bot Hub` + Drive folders `images` / `docs` / `secure` (personal Gmail) | Created |
 | Make history (169 messages) in the `events` tab | Migrated. `make:` ids, status `done`, verified against the source |
 | Notion `Task Hub (LINE Bot Hub)` | Created. Holds one closed test page `[ทดสอบระบบ]` (status ไม่ทำ) that can be deleted |
-| Apps Script code (receiver + Classroom) | `node --test tests/*.test.js` passes 24/24 |
+| Apps Script code (receiver + Classroom) | `node --test tests/*.test.js` passes 30/30 (incl. the setup page) |
 | Teams scripts | `node test/run_tests.js` passes 11/11. Microsoft hosts allowed in this environment. The real login page was checked with a fake account: email → password → "wrong password" detected, no state saved |
 | Claude cycle, live end-to-end test (2026-12-20) | Passed against the real Sheet, Notion, Calendar and Drive: triage → Task Hub → Calendar (reminders 7 d / 1 d) → approval → doc-builder .docx (private) → QA answer from migrated messages → steward log + weekly page; re-upsert stayed `unchanged`. Test rows, outbox rows, decision and calendar event removed. Bugs fixed: duplicate course in calendar titles; login could save a signed-out session; outbox backlog before an owner is set |
 | Scheduled task `LINE Bot Hub` | Created: `CRON_TZ=Asia/Bangkok 49 6,11,16,20 * * *`, fresh session per run. **It stores no connectors**: the owner must add Google Sheets, Google Drive, Google Calendar and Notion to it in claude.ai (Code > Routines). Until then each run stops with "connectors missing" |
-| Owner deploys Apps Script (SETUP_TH.md steps 1–6) | **Waiting for the owner** |
+| LINE receiver install via clasp (LINE only) | Script created **bound to the Sheet** and deployed as a web app (deployment id is private: only in the owner's chat and the scratch `.clasp.json`). `Local.gs` generated outside the repo with `switchEnabled:false`. **Waiting for the owner** to open the setup link, approve the script's permissions and paste the LINE token on the page. The webhook still points at Make; switch only after the owner confirms in chat. Login tool: `apps-script/tools/clasp_pkce_login.mjs` |
+| Classroom fetcher deploy | Not started (owner chose LINE only for now) |
 | First real Teams login | **Waiting for the owner's password in chat** (RUNBOOK §Teams re-login) |
 | Make scenarios off, Make Core cancelled before 2027-01-19 | **Owner, after 1–2 days on the new system** |
 
