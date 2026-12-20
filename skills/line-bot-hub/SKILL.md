@@ -86,5 +86,6 @@ cycle there; say so and suggest Claude Code.
 ## 5. Resume after a lost context
 
 1. Read `line-bot-agents/RESUME.md` (Claude Code) for the current status and the next steps.
-2. In claude.ai, open the Notion page "LINE Bot Hub" under Project knowledge for the same summary.
+2. In claude.ai, search Notion for the Agent Handoff page whose title starts with `LINE Bot Hub v2`. Its
+   "Project knowledge: LINE Bot Hub" section has the same summary.
 3. Check `config.last_claude_run` and the `log` tab to see what the last run did.
