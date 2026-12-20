@@ -59,7 +59,13 @@ var SS_CACHE_ = null;
 
 function ss_() {
   if (SS_CACHE_) return SS_CACHE_;
-  var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('SHEET_ID');
+  // Installed with clasp: the id comes from the git-ignored Local.gs (see SetupPage.gs) and is kept as a property.
+  if (!id && typeof SETUP_LOCAL !== 'undefined' && SETUP_LOCAL && SETUP_LOCAL.sheetId) {
+    id = SETUP_LOCAL.sheetId;
+    props.setProperty('SHEET_ID', id);
+  }
   if (!id) throw new Error('Set Script Property SHEET_ID (the id of the Sheet "LINE Bot Hub")');
   SS_CACHE_ = SpreadsheetApp.openById(id);
   return SS_CACHE_;
@@ -270,6 +276,7 @@ function setup() {
       : 'Setup: trigger installed but the first fetch failed; see the log tab';
     Logger.log(summary);
     logRow(stats ? 'INFO' : 'WARN', 'classroom', summary);
+    return { ok: !!stats, summary: summary };
   } catch (err) {
     logRow('ERROR', 'classroom', 'setup: ' + errMsg_(err));
     throw err;
