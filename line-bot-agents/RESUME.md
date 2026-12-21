@@ -27,8 +27,9 @@ Answer the owner (WA) in Thai.
 
 ## Next steps (in order)
 
-0. Read the 16:49 run (2026-12-21): `teams>0` in the `claude-run` log row, vault INFO row, no teams-fetch WARN. A check is scheduled for 17:10.
-0b. Ask the same Q&A question again and compare Haiku's answer (message count, images) with the 16:22 Opus/Sonnet answer; switch the Q&A task model back if it is worse (`update_trigger` with `model`).
+0. Done 2026-12-21: the 16:49 run logged `claude-run 17:00 events=5 classroom=0 teams=20 created=20 updated=6 approvals=3 cal=6`, vault INFO `Teams session updated` at 16:51, no WARN rows. Teams step 3B works from a scheduled run.
+0b. Done 2026-12-21: Haiku answered the same อาภากร question with the same 8 images (qa-run round2 16:46). Keep Haiku.
+0c. Skill gaps for approved tasks (audit 2026-12-21): resume, short essay, A4 info sheet, speech/script, short worksheet, mind map have no skill; doc-builder is .docx only and triage has no doc type. Waiting for the owner to choose which skills to build.
 1. Check the Sheet after the first real group messages: new rows (not `make:`) in `events`, no ERROR rows in
    `log`, `outbox` rows reach `sent`. (`owner_user_id` is set.) `classroom` should refresh every 4 h.
 2. Read the next runs' results (Teams included) and adjust triage if the brief is noisy.
