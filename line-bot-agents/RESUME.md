@@ -42,7 +42,8 @@ Answer the owner (WA) in Thai.
    returns `needs_skill` for types without a skill and RUNBOOK §8.3 holds them (`รอสกิล`). Tests pass (61).
    To finish: clasp login → clone the receiver → add `docRoutineId` to Local.gs → push + `deploy -i` → owner adds
    Sheets + Notion + Drive connectors and an API trigger token to the new task, pastes the token on the setup page,
-   presses ทดสอบ.
+   presses ทดสอบ. Receiver deployed 2026-12-21 (version 8, same URL) with the setup page on; after the owner saves the
+   token: remove Local.gs, push + deploy -i, delete ~/.clasprc.json, remind the owner to revoke clasp.
 1. Check the Sheet after the first real group messages: new rows (not `make:`) in `events`, no ERROR rows in
    `log`, `outbox` rows reach `sent`. (`owner_user_id` is set.) `classroom` should refresh every 4 h.
 2. Read the next runs' results (Teams included) and adjust triage if the brief is noisy.
