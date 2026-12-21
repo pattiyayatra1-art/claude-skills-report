@@ -120,7 +120,12 @@ Call **`task-registry`** mode `upsert` with every TASK and EVENT (and Teams/Clas
 their status changed). Mapping:
 - `task_key`: `line:<event_id>`, `classroom:<item_key>`, `teams:<id>`; if `duplicate_of` is set, upsert into that
   key instead (append the new evidence, fill `กำหนดส่ง` only if it was empty and the new evidence is explicit).
-- `สถานะ`: new task → `ใหม่`; new task with `needs_doc` and confidence ok → `รออนุมัติ`;
+- **Stale rule** (added 2026-12-21 after the first live run): a task whose `due_at` is more than
+  `settings.stale_after_days` (30) days in the past and not turned in is probably from an earlier term. Create it
+  as `ใหม่` even if `needs_doc`, send no approval card or urgent push, and list it only as a count in the brief
+  ("งานเก่าเลยกำหนดเกิน 30 วัน N งาน: ดูใน Notion"). It gets an approval card only if the owner moves it to
+  `รออนุมัติ` or asks in LINE.
+- `สถานะ`: new task → `ใหม่`; new task with `needs_doc` and confidence ok (and not stale) → `รออนุมัติ`;
   source shows Turned in/TURNED_IN/Returned → `ส่งแล้ว`; otherwise keep the existing status.
 - `แหล่ง`, `วิชา`, `กำหนดส่ง`, `ต้องทำเอกสาร`, `ลิงก์ต้นทาง`, `หลักฐาน` (evidence quote), `ขั้นถัดไป`.
 It returns `[{task_key, page_id, action: created|updated|unchanged, status, due_at, calendar_event_id, error?}]`.

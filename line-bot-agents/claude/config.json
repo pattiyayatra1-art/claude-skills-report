@@ -28,7 +28,8 @@
     "max_classroom_per_run": 30,
     "max_docs_per_run": 2,
     "triage_min_confidence": 0.6,
-    "teams_url": "https://assignments.edu.cloud.microsoft/"
+    "teams_url": "https://assignments.edu.cloud.microsoft/",
+    "stale_after_days": 30
   },
   "_ids_note": "Real ids are private: they come from the IDS block of the scheduled-task prompt (or are found by name, RUNBOOK section 1). Never write real ids into this public repo."
 }
