@@ -48,13 +48,16 @@ A changed item (newer `updateTime` or changed submission state) overwrites its r
 |---|---|
 | out_id | unique id (Claude: `out-<yyyyMMddHHmmss>-<n>`) |
 | created_at | time |
-| kind | `text` / `approval` |
-| payload | `text`: the message (≤ 4,500 chars). `approval`: JSON `{"task_key","title","summary","due_at"}` |
+| kind | `text` / `approval` / `images` |
+| payload | `text`: the message (Apps Script splits it into ≤ 5 bubbles of 4,500 chars, one push). `approval`: JSON `{"task_key","title","summary","due_at"}`. `images`: JSON `{"file_ids":[...]}` (≤ 20 ids from `events.drive_file_id`, JPEG/PNG only; others are skipped and noted in `error`) |
 | status | `pending` → `sent` / `error` |
 | sent_at | set by Apps Script |
 | error | set by Apps Script |
 
 The recipient is always the owner (config `owner_user_id`). Nothing is ever sent to a group.
+`images`: Apps Script shares each file "anyone with the link" (view) for config `public_image_days`, because LINE
+shows images only from a public URL, and `cleanup` makes it private again (the owner chose this, 2026-12-21).
+One push carries up to 5 bubbles and counts as one message of the monthly quota.
 
 ### `decisions`: written by Apps Script from postbacks
 | column | meaning |
@@ -75,12 +78,15 @@ Postback data format: `act=<approve|decline|later>&task=<task_key>`.
 | teams_session | `ok` / `expired` / `none` | Claude |
 | last_claude_run | time | Claude |
 | teams_state_file_id | Drive file id of `secure/teams_state.json` (kept here, not in the public repo) | Claude |
+| public_image_days | `7`: days an image sent in chat stays viewable by link (1–30) | default / owner |
 
 ### `log`: append only
 `at, level (INFO/WARN/ERROR), component, message`. Never write tokens, passwords or cookies here.
 
 ## 2. Script Properties (secrets, never in the Sheet)
-Personal Gmail script: `LINE_CHANNEL_ACCESS_TOKEN`, `WEBHOOK_KEY` (random, also in the webhook URL `?key=`), `OWNER_SETUP_CODE` (one-time), `SHEET_ID`, `DRIVE_FOLDER_ID`.
+Personal Gmail script: `LINE_CHANNEL_ACCESS_TOKEN`, `WEBHOOK_KEY` (random, also in the webhook URL `?key=`), `OWNER_SETUP_CODE` (one-time), `SHEET_ID`, `DRIVE_FOLDER_ID`,
+`QA_FIRE_TOKEN` + `QA_ROUTINE_ID` (API trigger of the Q&A scheduled task), `PUBLIC_SHARES` (file id → time it goes private).
+The vault key lives in git-ignored `LocalVault.gs`, not in properties.
 University script: `SHEET_ID`.
 
 ## 3. Google Drive (personal)

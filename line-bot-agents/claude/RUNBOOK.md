@@ -52,6 +52,8 @@ to the owner. Nothing ever goes to a group.
    Flags: `IS_BRIEF` = slot 07:00. `IS_TEAMS` = slot in `settings.teams_slots`.
    `IS_WEEKLY` = weekday and slot match `settings.weekly_health_slot` (Sun 17:00).
 4. `mkdir -p "$TMPDIR/linebot-run" && chmod 700 "$TMPDIR/linebot-run"` (use `/tmp` if `TMPDIR` is unset).
+   If `vault_url`/`vault_key` are known, write the curl config once (step 3B and the qa-agent use it):
+   `umask 077; printf 'url = "%s?vault=%s"\n' "<vault_url>" "<vault_key>" > "$TMPDIR/linebot-run/vault.curl"`.
 5. Start an in-memory run summary: `{slot, started_at, counts:{}, errors:[], outbox:[]}`.
 
 ## 2. Read the Sheet (Google Sheets connector, `sheet_id`)
@@ -91,8 +93,7 @@ Launch together:
   skip B. Never fetch the state with a Drive connector tool: those return the cookies into the conversation.
   1. Download straight to disk with curl, never displaying it:
      ```bash
-     D="$TMPDIR/linebot-run"; mkdir -p "$D"; umask 077
-     printf 'url = "%s?vault=%s"\n' "<vault_url>" "<vault_key>" > "$D/vault.curl"   # key stays out of argv/logs
+     D="$TMPDIR/linebot-run"   # vault.curl was written in step 1.4; the key stays out of argv and logs
      curl -sSL --max-time 60 -K "$D/vault.curl" -o "$D/teams_state.json"
      node -e 'let j;try{j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))}catch(e){console.log("BAD not_json");process.exit(1)}
        if(!j||!Array.isArray(j.cookies)){console.log("BAD",String((j&&j.error)||"shape").slice(0,20));process.exit(1)} console.log("STATE_OK")' "$D/teams_state.json"
@@ -161,8 +162,10 @@ Launch together, each only if it has input:
 - **`calendar-agent`** with tasks that have `due_at` and (`calendar_event_id` empty or due changed) and status not
   in ส่งแล้ว/ไม่ทำ. Returns `[{task_key, calendar_event_id, action}]`.
 - **`qa-agent`** with owner-DM items typed QUESTION (`{ref, question, at}`), plus `sheet_id`,
-  `notion_task_hub_data_source`. Returns `[{ref, answer_th, sources}]` → one outbox text each
-  (prefix "ตอบคำถาม: <first 40 chars of question>\n").
+  `notion_task_hub_data_source`, `vault_curl`. Usually the instant Q&A run (claude/QA_RUNBOOK.md) has already
+  answered them (status `done`), so this is only for leftovers. Returns `answers` → per answer one outbox `text`
+  row (prefix "ตอบคำถาม: <first 40 chars of question>\n") and, if `image_ids`, one `images` row
+  `{"file_ids":[...]}` right after it.
 - **Decisions** (step 8) and **doc-builder** (step 8.3).
 
 Then one `task-registry` call mode `patch` to store `calendar_event_id`s and doc links returned above.
