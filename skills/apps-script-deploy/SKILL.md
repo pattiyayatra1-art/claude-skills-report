@@ -53,6 +53,12 @@ clasp show-authorized-user     # confirms the account
 ```
 
 - `STATE_MISMATCH` means WA pasted a URL from an older link. Run `start` again.
+- Always check the account that `show-authorized-user` prints. WA often has several Google accounts on the
+  phone and taps the default one, usually personal Gmail, by mistake. If it is the wrong account:
+  1. Run `rm ~/.clasprc.json` and then `start` again.
+  2. Tell WA which account to pick: on the account chooser, tap **Use another account** or the university
+     address, not the first account listed.
+  3. If the account is not signed in on the phone yet, WA adds it there first.
 - A pasted code works once and only for about 10 minutes.
 
 ## 2. Create and push
