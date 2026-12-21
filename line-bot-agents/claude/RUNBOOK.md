@@ -179,7 +179,8 @@ Then one `task-registry` call mode `patch` to store `calendar_event_id`s and doc
    - unknown task_key → note in log WARN.
    After the Notion write succeeds set the decision row `E = consumed`.
 2. Doc queue = open tasks with `สถานะ = กำลังทำ`, `ต้องทำเอกสาร = true`, empty `ไฟล์ผลงาน`
-   (from 3A plus the ones approved just now). Sort by `due_at` (nulls last). Take `max_docs_per_run` (2).
+   (from 3A plus the ones approved just now). Skip any task whose `ขั้นถัดไป` starts with `รอสกิล`: the owner
+   is building a skill for that document type with Claude in chat, so do not draft it and do not change it. Sort by `due_at` (nulls last). Take `max_docs_per_run` (2).
 3. For each, call **`doc-builder`** (they may run in parallel) with
    `{task_key, title, course, due_at, evidence, source_link, notes, guides_folder_id, drive_docs_folder_id, owner_name}`.
    - success → patch `ไฟล์ผลงาน = <link>`, `สถานะ = รอตรวจ`, `ขั้นถัดไป = "วาตรวจและกรอกช่องสีเหลือง แล้วส่งเอง"`;
