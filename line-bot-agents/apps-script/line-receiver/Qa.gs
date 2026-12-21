@@ -109,6 +109,17 @@ function imageBatches_(payload) {
   var p = JSON.parse(String(payload || '{}'));
   var ids = (p && Array.isArray(p.file_ids)) ? p.file_ids.slice(0, IMAGES_PER_OUTBOX_ROW) : null;
   if (!ids || !ids.length) throw new Error('images payload needs file_ids');
+  var r = imageMessages_(ids);
+  var batches = [];
+  for (var i = 0; i < r.msgs.length; i += 5) batches.push(r.msgs.slice(i, i + 5));
+  return { batches: batches, skipped: r.skipped };
+}
+
+/**
+ * Shares known JPEG/PNG files saved by this script (anyone with the link, view only, for public_image_days)
+ * and returns LINE image messages for them. Unknown ids and other types are skipped.
+ */
+function imageMessages_(ids) {
   var known = savedFileIds_();
   var shares = sharesGet_();
   var until = Date.now() + publicImageDays_() * 86400000;
@@ -124,10 +135,8 @@ function imageBatches_(payload) {
     shares[id] = Math.max(shares[id] || 0, until);
     msgs.push({ type: 'image', originalContentUrl: IMAGE_URL + id, previewImageUrl: IMAGE_URL + id + IMAGE_PREVIEW_SUFFIX });
   });
-  sharesPut_(shares);
-  var batches = [];
-  for (var i = 0; i < msgs.length; i += 5) batches.push(msgs.slice(i, i + 5));
-  return { batches: batches, skipped: skipped };
+  if (msgs.length) sharesPut_(shares);
+  return { msgs: msgs, skipped: skipped };
 }
 
 /** Makes expired shared images private again. Returns how many were revoked. */

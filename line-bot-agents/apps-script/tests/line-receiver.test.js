@@ -359,3 +359,45 @@ test('showSetupInfo prints the webhook URL and owner code only to Logger', () =>
   env.ctx.showSetupInfo();
   assert.equal(env.mocks.ss.rows('log').length, before);
 });
+
+test('keywords: Thai filler phrases split the question; "งาน" prefix is cut', () => {
+  const env = setupEnv();
+  const kw = (q) => JSON.stringify(env.ctx.keywords_(q));
+  assert.equal(kw('ขอรายละเอียดทั้งหมดเกี่ยวกับงานอาภากรวันที่ 19 ที่จัดขึ้นที่ผ่านมา'), '["อาภากร","19"]');
+  assert.equal(kw('ขอรายละเอียดงานสหกิจ ส่งมาทั้งหมด'), '["สหกิจ"]');
+  assert.equal(kw('ขอบคุณ'), '["ขอบคุณ"]');
+  assert.equal(kw('รายงานการตลาด'), '["รายงานการตลาด"]');
+});
+
+test('owner search ranks the real post first (not links with 19 in them), shows it in full and sends its images', () => {
+  const env = setupEnv();
+  setOwner(env);
+  const post18 = '⚓ ๑๙ ธันวา วันอาภากรรำลึก ประจำปี ๒๕๖๙\nขอเชิญชวนเข้าร่วมงานอาภากร ประจำปี 2569\n'
+    + '🙏 พิธีสงฆ์ รับ 1 ชั่วโมง\n⚓ พิธีบวงสรวง รับ 3 ชั่วโมง\n🏀 กองเชียร์ รับ 1 ชั่วโมง';
+  const folder = env.mocks.drive.folders[env.mocks.props.store.IMAGES_FOLDER_ID];
+  const blob = { getName: () => 'poster.jpg', getContentType: () => 'image/jpeg', setName() { return this; } };
+  const posterId = folder.createFile(blob).getId();
+  const data = env.mocks.ss.sheets.events.data;
+  data.push(['e1', '2026-12-18T09:57:32+07:00', 'group', GROUP, '', OTHER, 'พลอย', 'text', post18, '', false, 'done', '', '']);
+  data.push(['e2', '2026-12-18T09:57:32+07:00', 'group', GROUP, '', OTHER, 'พลอย', 'image',
+    '[รูป ref=' + posterId + '] โปสเตอร์วันอาภากรรำลึก', posterId, false, 'done', '', '']);
+  data.push(['e3', '2026-12-20T10:29:30+07:00', 'group', GROUP, '', OTHER, 'ก', 'text',
+    'https://web.facebook.com/reel/1434815065211951', '', false, 'done', '', '']);
+  data.push(['e4', '2026-12-20T18:18:21+07:00', 'group', GROUP, '', OTHER, 'ก', 'text',
+    'https://web.facebook.com/share/r/19wJqnf5pz/', '', false, 'done', '', '']);
+
+  post(env, [textEvent(ownerSrc, 'ขอรายละเอียดทั้งหมดเกี่ยวกับงานอาภากรวันที่ 19 ที่จัดขึ้นที่ผ่านมา')]);
+  const msgs = replies(env)[0].payload.messages;
+  const text = msgs[0].text;
+  assert.match(text, /^ผลค้นหาเบื้องต้น \(อาภากร 19\):/);
+  assert.match(text, /1\) 2026-12-18 · กลุ่ม\n⚓ ๑๙ ธันวา/);
+  assert.match(text, /พิธีบวงสรวง รับ 3 ชั่วโมง/);
+  assert.ok(!text.includes('facebook'), 'links whose ids contain 19 are not matches');
+  assert.ok(!text.includes('ref='));
+  assert.match(text, /รูปที่เกี่ยวข้อง 1 รูป/);
+  assert.equal(msgs.length, 2);
+  assert.equal(msgs[1].type, 'image');
+  assert.ok(msgs[1].originalContentUrl.endsWith('/d/' + posterId));
+  assert.deepEqual(env.mocks.drive.sharingCalls.map((c) => c.id), [posterId]);
+  assert.ok(JSON.parse(env.mocks.props.store.PUBLIC_SHARES)[posterId] > Date.now());
+});

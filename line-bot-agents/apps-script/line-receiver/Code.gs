@@ -44,9 +44,21 @@ var CONFIG_DEFAULTS = [
 
 var ACTION_LABELS = { approve: 'อนุญาตให้ทำ', decline: 'ไม่ทำ', later: 'ไว้ทีหลัง' };
 
-// Thai/English filler words removed before keyword search (kept short to avoid cutting real words).
+// Thai/English filler words removed from the owner's question before keyword search. Thai has no spaces, so
+// these phrases also act as word breaks ("ขอรายละเอียดทั้งหมดเกี่ยวกับงานอาภากร" -> "งานอาภากร").
+// Only the question is cut, never the stored messages. Longest phrases are removed first.
 var SEARCH_STOPWORDS = ['เมื่อไหร่', 'เมื่อไร', 'หรือเปล่า', 'หรือยัง', 'อย่างไร', 'ยังไง', 'อะไร', 'ที่ไหน',
-  'วันไหน', 'กี่โมง', 'ครับ', 'ค่ะ', 'หน่อย', 'มั้ย', 'ไหม', 'บ้าง'];
+  'วันไหน', 'กี่โมง', 'ครับ', 'ค่ะ', 'หน่อย', 'มั้ย', 'ไหม', 'บ้าง',
+  'ขอรายละเอียด', 'รายละเอียด', 'ทั้งหมด', 'เกี่ยวกับ', 'ที่จัดขึ้น', 'จัดขึ้น', 'ที่ผ่านมา', 'ผ่านมา',
+  'ส่งมาให้', 'ส่งมา', 'ช่วยหา', 'ช่วยบอก', 'ช่วยสรุป', 'อยากรู้', 'อยากทราบ', 'ข้อมูล', 'นะคะ', 'นะครับ', 'วันที่'];
+// Leading words cut off a keyword when at least 3 characters are left ("งานอาภากร" -> "อาภากร").
+var SEARCH_PREFIXES = ['เรื่อง', 'งาน', 'ขอ'];
+// Short words that are never a keyword on their own.
+var SEARCH_DROP = ['ที่', 'และ', 'กับ', 'ของ', 'ให้', 'ได้', 'มา', 'ไป', 'the', 'and', 'of'];
+// Images sent with the instant reply: rows in the same chat this close to the best match.
+var INSTANT_IMAGE_WINDOW_MIN = 10;
+var INSTANT_IMAGES_MAX = 3;
+var INSTANT_FULL_TEXT_MAX = 1500;
 
 /* ----------------------------------------------------------------- utils */
 
@@ -342,11 +354,12 @@ function lineGetJson_(path) {
   return JSON.parse(res.getContentText());
 }
 
-function reply_(replyToken, text) {
+function reply_(replyToken, text, extra) {
   if (!replyToken) return;
+  var messages = [{ type: 'text', text: truncate_(text, 4900) }].concat(extra || []).slice(0, 5);
   var res = lineFetch_('post', LINE_API + '/v2/bot/message/reply', {
     replyToken: replyToken,
-    messages: [{ type: 'text', text: truncate_(text, 4900) }]
+    messages: messages
   });
   if (res.getResponseCode() !== 200) {
     logRow('WARN', 'reply', 'HTTP ' + res.getResponseCode() + ' ' + truncate_(res.getContentText(), 300));
@@ -563,7 +576,8 @@ function handleEvent_(ev, ctx, out) {
       out.actions.push(function () {
         startLoading_(src.userId);
         var qa = text.length >= 2 ? qaMaybeFire_() : 'off'; // Qa.gs
-        reply_(ev.replyToken, instantAnswer_(text, qa));
+        var ans = instantAnswer_(text, qa);
+        reply_(ev.replyToken, ans.text, ans.images);
       });
     }
   }
@@ -617,12 +631,19 @@ function doPost(e) {
 
 function keywords_(text) {
   var t = String(text || '').toLowerCase();
-  SEARCH_STOPWORDS.forEach(function (w) { t = t.split(w).join(' '); });
+  SEARCH_STOPWORDS.slice().sort(function (a, b) { return b.length - a.length; })
+    .forEach(function (w) { t = t.split(w).join(' '); });
   var toks = t.split(/[\s.,!?;:'"()\[\]{}<>\/\\|@#$%^&*+=~`_\-?!。、]+/);
   var seen = {};
   var out = [];
   toks.forEach(function (tok) {
-    if (tok.length >= 2 && !seen[tok]) { seen[tok] = true; out.push(tok); }
+    tok = thaiDigits_(tok);
+    SEARCH_PREFIXES.forEach(function (pre) {
+      if (tok.indexOf(pre) === 0 && tok.length - pre.length >= 3 && !(pre === 'ขอ' && tok.charAt(2) === 'บ')) {
+        tok = tok.slice(pre.length);
+      }
+    });
+    if (tok.length >= 2 && SEARCH_DROP.indexOf(tok) < 0 && !seen[tok]) { seen[tok] = true; out.push(tok); }
   });
   if (!out.length) {
     var whole = String(text || '').trim().slice(0, 20).toLowerCase();
@@ -631,25 +652,51 @@ function keywords_(text) {
   return out.slice(0, 8);
 }
 
+/** Thai digits to Arabic digits, so "๑๙ ธันวา" matches "19". */
+function thaiDigits_(s) {
+  return String(s || '').replace(/[๐-๙]/g, function (d) { return String(d.charCodeAt(0) - 0x0E50); });
+}
+
+/** Text used for matching: lower case, Arabic digits, links removed (an id inside a link is not a match). */
+function searchHay_(text) {
+  return thaiDigits_(String(text || '').toLowerCase()).replace(/https?:\/\/\S+/g, ' ');
+}
+
 function snippet_(text, kw) {
   var s = String(text || '').replace(/\s+/g, ' ').trim();
-  var idx = kw ? s.toLowerCase().indexOf(kw) : -1;
+  var idx = kw ? thaiDigits_(s.toLowerCase()).indexOf(kw) : -1;
   var start = idx > 40 ? idx - 40 : 0;
   var snip = s.slice(start, start + 120);
   return (start > 0 ? '…' : '') + snip + (start + 120 < s.length ? '…' : '');
 }
 
-function scoreOf_(hay, kws) {
-  var h = String(hay || '').toLowerCase();
+/**
+ * Scores one stored text. A word keyword counts 2, a number counts 1 and must stand alone
+ * ("19" matches "19 ธันวา", not "1951" or "19wJq").
+ */
+function scoreOf_(text, kws) {
+  var h = searchHay_(text);
   var score = 0;
+  var words = 0;
   var first = '';
   kws.forEach(function (k) {
-    if (h.indexOf(k) >= 0) { score++; if (!first) first = k; }
+    var hit;
+    if (/^\d+$/.test(k)) {
+      hit = new RegExp('(^|[^0-9a-z])' + k + '($|[^0-9a-z])').test(h);
+      if (hit) score += 1;
+    } else {
+      hit = h.indexOf(k) >= 0;
+      if (hit) { score += 2; words++; }
+    }
+    if (hit && !first) first = k;
   });
-  return { score: score, kw: first };
+  return { score: score, words: words, kw: first };
 }
 
-/** Searches stored group messages and Classroom items. Returns up to 3 matches. */
+/**
+ * Searches stored group messages and Classroom items. Every row in range is scored, then the best
+ * LIMIT are kept (most keywords first, newest next). The best event match also carries its row data.
+ */
 function search_(kws) {
   var LIMIT = 3;
   var SCAN = 2000;
@@ -658,69 +705,123 @@ function search_(kws) {
   var found = [];
 
   var ev = readRows_('events', SCAN).rows;
-  var evMatches = 0;
-  for (var i = ev.length - 1; i >= 0 && evMatches < LIMIT; i--) {
+  for (var i = ev.length - 1; i >= 0; i--) {
     var r = ev[i];
     if (isTrue_(r[10])) continue; // owner DMs
     var type = String(r[7]);
     if (type === 'postback') continue;
-    if (cutoff) {
-      var t = parseTime_(r[1]);
-      if (!isNaN(t) && t < cutoff) continue;
-    }
+    var t = parseTime_(r[1]);
+    if (cutoff && !isNaN(t) && t < cutoff) continue;
     var sc = scoreOf_(r[8], kws);
     if (sc.score > 0) {
-      evMatches++;
       found.push({
         score: sc.score,
+        words: sc.words,
+        time: isNaN(t) ? 0 : t,
         date: cellStr_(r[1]).slice(0, 10),
         where: cellStr_(r[4]) || (r[2] === 'user' ? 'แชท 1:1' : 'กลุ่ม'),
-        snip: snippet_(r[8], sc.kw)
+        snip: snippet_(displayText_(r[8]), sc.kw),
+        text: cellStr_(r[8]),
+        group: cellStr_(r[3]),
+        type: type,
+        file: cellStr_(r[9]),
+        idx: i
       });
     }
   }
 
   var cl = readRows_('classroom', SCAN).rows;
-  var clMatches = 0;
-  for (var j = cl.length - 1; j >= 0 && clMatches < LIMIT; j--) {
+  for (var j = cl.length - 1; j >= 0; j--) {
     var c = cl[j];
     var hay = cellStr_(c[2]) + ' ' + cellStr_(c[3]) + ' ' + cellStr_(c[4]);
     var s2 = scoreOf_(hay, kws);
     if (s2.score > 0) {
-      clMatches++;
       var due = cellStr_(c[5]);
+      var when = due || cellStr_(c[8]);
+      var t2 = parseTime_(when);
       found.push({
         score: s2.score,
-        date: (due || cellStr_(c[8])).slice(0, 10),
+        words: s2.words,
+        time: isNaN(t2) ? 0 : t2,
+        date: when.slice(0, 10),
         where: 'Classroom: ' + cellStr_(c[2]) + (due ? ' (ส่ง ' + due.slice(0, 16).replace('T', ' ') + ')' : ''),
-        snip: snippet_(cellStr_(c[3]) + ' — ' + cellStr_(c[4]), s2.kw)
+        snip: snippet_(cellStr_(c[3]) + ' — ' + cellStr_(c[4]), s2.kw),
+        text: cellStr_(c[3]) + '\n' + cellStr_(c[4])
       });
     }
   }
 
   found.sort(function (a, b) {
     if (b.score !== a.score) return b.score - a.score;
-    return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+    return b.time - a.time;
   });
-  return found.slice(0, LIMIT);
+  return { matches: found.slice(0, LIMIT), events: ev };
 }
 
+/** Drive file ids of images in the same chat within INSTANT_IMAGE_WINDOW_MIN of the match, nearest first. */
+function nearbyImages_(match, ev) {
+  if (match.idx === undefined) return [];
+  var ids = [];
+  if (match.type === 'image' && match.file) ids.push({ id: match.file, d: -1 });
+  if (match.group && match.time) {
+    var win = INSTANT_IMAGE_WINDOW_MIN * 60000;
+    ev.forEach(function (r) {
+      if (String(r[7]) !== 'image' || cellStr_(r[3]) !== match.group) return;
+      var id = cellStr_(r[9]);
+      var t = parseTime_(r[1]);
+      if (!id || isNaN(t) || Math.abs(t - match.time) > win) return;
+      ids.push({ id: id, d: Math.abs(t - match.time) });
+    });
+  }
+  ids.sort(function (a, b) { return a.d - b.d; });
+  var seen = {};
+  var out = [];
+  ids.forEach(function (x) { if (!seen[x.id] && out.length < INSTANT_IMAGES_MAX) { seen[x.id] = true; out.push(x.id); } });
+  return out;
+}
+
+/** Stored text for display: the image marker "[รูป ref=…]" becomes "[รูป]". */
+function displayText_(s) {
+  return String(s || '').replace(/\[รูป ref=[^\]]*\]/g, '[รูป]').trim();
+}
+
+/**
+ * Builds the instant reply. The best match is shown in full (up to INSTANT_FULL_TEXT_MAX characters) when
+ * it matched a word, with its images; the other matches are short snippets.
+ * Returns { text, images: [image messages] }.
+ */
 function instantAnswer_(question, qaState) {
   var footer = qaFooter_(qaState); // Qa.gs
   var kws = keywords_(question);
-  var matches = kws.length ? search_(kws) : [];
+  var res = kws.length ? search_(kws) : { matches: [], events: [] };
+  var matches = res.matches;
   if (!matches.length) {
-    return 'ไม่พบข้อความที่ตรงกับ "' + truncate_(kws.join(' '), 60) + '" ในข้อมูลที่เก็บไว้\n\n' + footer;
+    return { text: 'ไม่พบข้อความที่ตรงกับ "' + truncate_(kws.join(' '), 60) + '" ในข้อมูลที่เก็บไว้\n\n' + footer, images: [] };
   }
+  var images = [];
   var lines = ['ผลค้นหาเบื้องต้น (' + truncate_(kws.join(' '), 60) + '):'];
   matches.forEach(function (m, i) {
     lines.push('');
     lines.push((i + 1) + ') ' + m.date + ' · ' + m.where);
-    lines.push(m.snip);
+    if (i === 0 && m.words > 0) {
+      lines.push(truncate_(displayText_(m.text), INSTANT_FULL_TEXT_MAX));
+      try {
+        var ids = nearbyImages_(m, res.events);
+        if (ids.length) images = imageMessages_(ids).msgs; // Qa.gs
+      } catch (e) {
+        logRow('WARN', 'instantAnswer', 'images not attached: ' + truncate_(errMsg_(e), 150));
+      }
+    } else {
+      lines.push(m.snip);
+    }
   });
+  if (images.length) {
+    lines.push('');
+    lines.push('รูปที่เกี่ยวข้อง ' + images.length + ' รูป ส่งตามด้านล่าง');
+  }
   lines.push('');
   lines.push(footer);
-  return lines.join('\n');
+  return { text: lines.join('\n'), images: images };
 }
 
 /* ------------------------------------------------------------ sendOutbox */
