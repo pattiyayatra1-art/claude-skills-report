@@ -32,6 +32,11 @@ Answer the owner (WA) in Thai.
 0c. Skill gaps for approved tasks (audit 2026-12-21): short essay, A4 info sheet, speech/script, short worksheet, mind map still have no skill. Resume is done: `skills/resume-th` (research in references/research.md, Word + one-page PDF, ATS checks), routed from doc-builder; PCE01 งานที่ 2 draft uploaded 2026-12-21 (Task Hub รอตรวจ, 28 yellow blanks).
    Owner rule (2026-12-21): before building any skill or doing a task, research how that work is done well first.
    Hold rule: a task whose `ขั้นถัดไป` starts with `รอสกิล` is skipped by the doc queue (RUNBOOK §8.2).
+   PCE01 งานที่ 3 "สถานประกอบการในฝัน" (held, รอสกิล): the Teams brief asks for 3 companies taken from the faculty's
+   coop company database (finance major, PDF per year on the coop office's shared Drive folder), a contact check with
+   each company (owner does it), database screenshots, the attached Word form, one PDF. The owner's first pick is not
+   in the finance lists 2565-2569, so the owner must pick from the lists. The attached form is only in Teams
+   (Reference materials), not on Drive. Pending owner decision: which 3 companies; "instant draft on approve" design.
 1. Check the Sheet after the first real group messages: new rows (not `make:`) in `events`, no ERROR rows in
    `log`, `outbox` rows reach `sent`. (`owner_user_id` is set.) `classroom` should refresh every 4 h.
 2. Read the next runs' results (Teams included) and adjust triage if the brief is noisy.
