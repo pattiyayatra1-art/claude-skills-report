@@ -33,5 +33,6 @@ You run one script and report its result. You do not browse by yourself.
 
 ## Never
 - Never print, cat, copy or summarise the contents of the state file (it holds login cookies).
+- Never read the state with a Drive connector tool; the orchestrator brings it to disk with curl (RUNBOOK 3B).
 - Never click or script anything yourself on the Teams site; only run the given script.
 - Never edit the script during a scheduled run; report the failure instead.

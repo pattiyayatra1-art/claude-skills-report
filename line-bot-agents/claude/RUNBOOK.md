@@ -39,7 +39,9 @@ to the owner. Nothing ever goes to a group.
 1. Read `line-bot-agents/claude/config.json` for `settings`, `calendar_id`, `owner_name`, `timezone`. The repo is
    public, so every id there is `"FROM_PROMPT"`. Take the real ids from the `IDS:` block of the scheduled-task
    prompt (keys `sheet_id`, `notion_task_hub_data_source`, `notion_agent_handoff_data_source`,
-   `drive_docs_folder_id`, `drive_secure_folder_id`, `guides_folder_id`). For any id still missing, look it up by
+   `drive_docs_folder_id`, `drive_secure_folder_id`, `guides_folder_id`, `vault_url`, `vault_key`).
+   `vault_url`/`vault_key` reach the Teams session vault (step 3B); treat the key like a password: never print it,
+   log it, put it in a Sheet, Notion, a message or a file other than the one curl config below. For any id still missing, look it up by
    name: Sheet = Drive file titled exactly `LINE Bot Hub` (mimeType spreadsheet); docs/secure = folders `docs`,
    `secure` inside the Drive folder `LINE Bot Hub`; Task Hub = Notion data source titled `Task Hub (LINE Bot Hub)`.
    `teams_state_file_id` lives in the Sheet `config` tab (key `teams_state_file_id`), not in the repo.
@@ -85,16 +87,30 @@ Launch together:
 - **A. `task-registry`**, mode `list_open` → compact list of open tasks
   (`สถานะ` not in ส่งแล้ว/ไม่ทำ) `{task_key, title, course, due_at, status, calendar_event_id, needs_doc, file_url}`.
 - **B. Teams** (only if `IS_TEAMS` and Sheet `config.teams_state_file_id` is non-empty and `config.teams_session` ≠ `expired`):
-  1. Download the state with `mcp__Google_Drive__download_file_content(teams_state_file_id)` and write it,
-     without displaying it, to `$TMPDIR/linebot-run/teams_state.json` (decode base64 if the tool returns base64);
-     `chmod 600`.
-  2. Agent **`teams-fetcher`** with `{state_path, out_path:"$TMPDIR/linebot-run/teams_out.json", url: settings.teams_url}`.
-  3. Result `ok` → upload the refreshed state file back with `mcp__Google_Drive__update_file` (same file id,
-     private) and set `config.teams_session = ok`. Teams items join the triage batch as `teams:<id>`.
+  Needs `vault_url` and `vault_key` from the IDS block; without them log WARN "teams-fetch skipped: no vault" and
+  skip B. Never fetch the state with a Drive connector tool: those return the cookies into the conversation.
+  1. Download straight to disk with curl, never displaying it:
+     ```bash
+     D="$TMPDIR/linebot-run"; mkdir -p "$D"; umask 077
+     printf 'url = "%s?vault=%s"\n' "<vault_url>" "<vault_key>" > "$D/vault.curl"   # key stays out of argv/logs
+     curl -sSL --max-time 60 -K "$D/vault.curl" -o "$D/teams_state.json"
+     node -e 'let j;try{j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))}catch(e){console.log("BAD not_json");process.exit(1)}
+       if(!j||!Array.isArray(j.cookies)){console.log("BAD",String((j&&j.error)||"shape").slice(0,20));process.exit(1)} console.log("STATE_OK")' "$D/teams_state.json"
+     ```
+     The check prints only `STATE_OK` or `BAD <error code>`. `BAD` or a non-JSON answer (e.g. `Not found` = wrong key)
+     → log WARN "teams-fetch skipped: vault <code>", keep `teams_session` unchanged, skip the rest of B.
+  2. Agent **`teams-fetcher`** with `{state_path:"$D/teams_state.json", out_path:"$D/teams_out.json", url: settings.teams_url}`.
+  3. Result `ok` → push the refreshed state back (curl turns the POST into a GET on Apps Script's 302; that is right,
+     the save already happened) and check the answer is exactly `{"ok":true}`:
+     ```bash
+     curl -sSL --max-time 60 -K "$D/vault.curl" -H 'Content-Type: application/json' --data-binary @"$D/teams_state.json"
+     ```
+     Anything else → log WARN "vault save failed: <answer if it is a short {"error":…} JSON, else 'unexpected'>".
+     Set `config.teams_session = ok`. Teams items join the triage batch as `teams:<id>`.
   4. Result `session_expired` → `config.teams_session = expired`; queue ONE Thai text (only if it was not already
      `expired`): "เซสชัน Teams หมดอายุ วาช่วยเปิดแชท Claude แล้วพิมพ์ 'ล็อกอิน Teams ใหม่' ได้เลย ระหว่างนี้ระบบยังเก็บงานจาก LINE และ Classroom ตามปกติ".
   5. Result `error` → log WARN with the reason (no state content), keep `teams_session` unchanged, continue.
-  6. Delete `teams_state.json` at the end of the run (step 12) whatever happened.
+  6. Delete `teams_state.json`, `teams_out.json` and `vault.curl` at the end of the run (step 12) whatever happened.
   If `teams_session = expired`, skip B entirely; the brief keeps reminding.
 
 ## 4. Triage
@@ -260,6 +276,8 @@ When the owner asks in chat to log in again:
 2. Relay `MFA_NUMBER nn` to the owner immediately (they approve in Authenticator within 120 s).
    `MFA_CODE_REQUIRED` → re-run with `--otc-file <path>` in the background and write the code the owner gives to
    that path. Exit 2 = wrong password, 3 = MFA timeout, 4 = unknown page (look at the screenshot).
-3. Exit 0 → upload the state file to Drive `drive_secure_folder_id` (update the file named by Sheet `config.teams_state_file_id` if it exists,
-   else create it and write its id to Sheet `config` key `teams_state_file_id`), set `config.teams_session = ok`,
-   delete the local file.
+3. Exit 0 → save the state without it passing through the conversation: if `vault_url`/`vault_key` are known,
+   POST it with the step-3B curl command and expect `{"ok":true}`; otherwise upload it with
+   `mcp__Google_Drive__create_file` using the file reference `sha256:<hash>:<absolute path>` (never paste content)
+   into `drive_secure_folder_id` and write the new id to Sheet `config` key `teams_state_file_id`.
+   Set `config.teams_session = ok`, delete the local file.

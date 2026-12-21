@@ -569,6 +569,7 @@ function handleEvent_(ev, ctx, out) {
 }
 
 function doPost(e) {
+  if (e && e.parameter && e.parameter.vault !== undefined) return vaultPost_(e); // Vault.gs
   try {
     var expected = prop_('WEBHOOK_KEY');
     var key = e && e.parameter ? e.parameter.key : undefined;

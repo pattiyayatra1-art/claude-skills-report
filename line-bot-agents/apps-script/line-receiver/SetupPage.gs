@@ -24,6 +24,7 @@ function setupCheck_(code) {
 }
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.vault !== undefined) return vaultGet_(e); // Vault.gs
   var code = e && e.parameter ? e.parameter.setup : '';
   if (!setupAuthorized_(code)) return HtmlService.createHtmlOutput('<p>Not found</p>');
   return HtmlService.createHtmlOutput(setupPageHtml_(code))
