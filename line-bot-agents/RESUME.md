@@ -37,13 +37,11 @@ Answer the owner (WA) in Thai.
    each company (owner does it), database screenshots, the attached Word form, one PDF. The owner's first pick is not
    in the finance lists 2565-2569, so the owner must pick from the lists. The attached form is only in Teams
    (Reference materials), not on Drive. Owner chose (2026-12-21): บล.บัวหลวง, บล.ฟิลลิป, ทิสโก้. Waiting for the form file.
-0d. Instant drafting on approve (owner said yes 2026-12-21, Sonnet, no draft without a skill): receiver `Doc.gs`
-   fires the scheduled task "LINE Bot Hub เอกสาร" (no cron, Sonnet, runs `claude/DOC_RUNBOOK.md`); doc-builder
-   returns `needs_skill` for types without a skill and RUNBOOK §8.3 holds them (`รอสกิล`). Tests pass (61).
-   To finish: clasp login → clone the receiver → add `docRoutineId` to Local.gs → push + `deploy -i` → owner adds
-   Sheets + Notion + Drive connectors and an API trigger token to the new task, pastes the token on the setup page,
-   presses ทดสอบ. Receiver deployed 2026-12-21 (version 8, same URL) with the setup page on; after the owner saves the
-   token: remove Local.gs, push + deploy -i, delete ~/.clasprc.json, remind the owner to revoke clasp.
+0d. Done 2026-12-22: instant drafting on approve (owner chose Sonnet; no draft without a skill). Receiver `Doc.gs`
+   fires the scheduled task "LINE Bot Hub เอกสาร" (no cron, Sonnet, Sheets+Notion+Drive, runs `claude/DOC_RUNBOOK.md`);
+   doc-builder returns `needs_skill` for types without a skill and RUNBOOK §8.3 holds them (`รอสกิล`). Receiver
+   version 9 (same URL), setup page off, clasp credentials deleted; vault still answers. Log 00:32 doc test fire 200
+   + doc-run row; Q&A token re-saved 00:34 (test 200) after the owner first pasted the doc token in the Q&A box.
 1. Check the Sheet after the first real group messages: new rows (not `make:`) in `events`, no ERROR rows in
    `log`, `outbox` rows reach `sent`. (`owner_user_id` is set.) `classroom` should refresh every 4 h.
 2. Read the next runs' results (Teams included) and adjust triage if the brief is noisy.
