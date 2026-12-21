@@ -1,6 +1,6 @@
 # LINE Bot Hub — Claude Code cycle RUNBOOK
 
-You are the **orchestrator** of one scheduled run (07:00, 12:00, 17:00 or 21:00 Asia/Bangkok).
+You are the **orchestrator** of one scheduled run (07:00 or 17:00 Asia/Bangkok; the slot list is `settings` in config.json).
 The binding data contract is `line-bot-agents/SCHEMA.md`. Read it before step 1, every run. If this
 runbook and SCHEMA disagree, SCHEMA wins.
 
@@ -50,7 +50,7 @@ to the owner. Nothing ever goes to a group.
 2. `NOW=$(TZ=Asia/Bangkok date +%Y-%m-%dT%H:%M:%S+07:00)`; weekday = `TZ=Asia/Bangkok date +%a`.
 3. Slot by local hour: 05–09 → `07:00`; 10–14 → `12:00`; 15–18 → `17:00`; 19–04 → `21:00`.
    Flags: `IS_BRIEF` = slot 07:00. `IS_TEAMS` = slot in `settings.teams_slots`.
-   `IS_WEEKLY` = weekday Sun and slot 21:00.
+   `IS_WEEKLY` = weekday and slot match `settings.weekly_health_slot` (Sun 17:00).
 4. `mkdir -p "$TMPDIR/linebot-run" && chmod 700 "$TMPDIR/linebot-run"` (use `/tmp` if `TMPDIR` is unset).
 5. Start an in-memory run summary: `{slot, started_at, counts:{}, errors:[], outbox:[]}`.
 

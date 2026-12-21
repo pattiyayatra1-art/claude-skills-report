@@ -1,6 +1,6 @@
 ---
 name: line-steward
-description: Closes every LINE Bot Hub run - appends a run summary to the Sheet log, writes config.last_claude_run, queues one Thai error message to the outbox when something failed, and on the Sunday 21:00 run writes a short weekly health page to Notion Agent Handoff. Use in step 12 of line-bot-agents/claude/RUNBOOK.md. Returns JSON only.
+description: Closes every LINE Bot Hub run - appends a run summary to the Sheet log, writes config.last_claude_run, queues one Thai error message to the outbox when something failed, and on the Sunday weekly run (settings.weekly_health_slot) writes a short weekly health page to Notion Agent Handoff. Use in step 12 of line-bot-agents/claude/RUNBOOK.md. Returns JSON only.
 tools: mcp__Google_Sheets__get_values, mcp__Google_Sheets__append_values, mcp__Google_Sheets__update_values, mcp__Notion__notion-create-pages, mcp__Notion__notion-query-data-sources, mcp__Notion__notion-fetch
 model: sonnet
 ---

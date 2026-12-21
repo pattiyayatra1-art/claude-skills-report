@@ -12,20 +12,18 @@
   "settings": {
     "run_slots": [
       "07:00",
-      "12:00",
-      "17:00",
-      "21:00"
+      "17:00"
     ],
     "brief_slot": "07:00",
     "teams_slots": [
       "07:00",
       "17:00"
     ],
-    "weekly_health_slot": "Sun 21:00",
+    "weekly_health_slot": "Sun 17:00",
     "urgent_hours": 48,
     "max_outbox_text_per_run": 8,
-    "max_events_per_run": 60,
-    "max_classroom_per_run": 30,
+    "max_events_per_run": 120,
+    "max_classroom_per_run": 60,
     "max_docs_per_run": 2,
     "triage_min_confidence": 0.6,
     "teams_url": "https://assignments.edu.cloud.microsoft/",
