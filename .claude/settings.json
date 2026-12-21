@@ -1,4 +1,10 @@
 {
+  "enabledPlugins": {
+    "hyperframes@hyperframes": true,
+    "kinocut@pattiyayatra-skills": true,
+    "prompt-engineer@anthropic-plugin-directory": true,
+    "prompt-enhancer@anthropic-plugin-directory": true
+  },
   "extraKnownMarketplaces": {
     "hyperframes": {
       "source": {
@@ -12,9 +18,5 @@
         "repo": "pattiyayatra1-art/claude-skills-report"
       }
     }
-  },
-  "enabledPlugins": {
-    "hyperframes@hyperframes": true,
-    "kinocut@pattiyayatra-skills": true
   }
 }
