@@ -13,6 +13,7 @@
   <div role="heading">Enter password</div>
   <div id="passwordError" style="display:none" role="alert">Your account or password is incorrect.</div>
   <input type="password" name="passwd" id="pw">
+  <input type="submit" id="pwSignIn" value="Sign in">
 </div>
 <div id="s-mfa" class="step">
   <div role="heading">Approve sign in request</div>
@@ -34,9 +35,9 @@
     document.getElementById(id).classList.add('on');
   }
   document.querySelector('#s-email #idSIButton9').addEventListener('click', function () { show('s-pw'); });
-  document.getElementById('pw').addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter') return;
-    if (e.target.value === 'correct-horse') {
+  // Like the real 2026 page: pressing Enter in the field does nothing; only the Sign in button submits.
+  document.getElementById('pwSignIn').addEventListener('click', function () {
+    if (document.getElementById('pw').value === 'correct-horse') {
       show('s-mfa');
       setTimeout(function () { show('s-kmsi'); }, 2000); // user approves in Authenticator
     } else {

@@ -63,8 +63,24 @@ function pageProbe() {
   // innermost qualifying element = one card
   const cards = q.filter((el) => !q.some((o) => o !== el && el.contains(o)));
 
+  const DATE_LABEL_RE = /^(today|tomorrow|yesterday|วันนี้|พรุ่งนี้|เมื่อวาน|(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+)?((jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(,?\s*\d{4})?|\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|ม\.?ค\.?|ก\.?พ\.?|มี\.?ค\.?|เม\.?ย\.?|พ\.?ค\.?|มิ\.?ย\.?|ก\.?ค\.?|ส\.?ค\.?|ก\.?ย\.?|ต\.?ค\.?|พ\.?ย\.?|ธ\.?ค\.?)[a-zก-๙.]*\s*\d{0,4})?$/i;
+  const HAS_DATE_RE = /\b(today|tomorrow|yesterday)\b|วันนี้|พรุ่งนี้|\d{1,2}[/.-]\d{1,2}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}|\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
+  const dateLabels = Array.from(document.querySelectorAll('span, div, h2, h3, h4, [role="heading"]'))
+    .filter((n) => n.children.length === 0 && visible(n) && !cards.some((c) => c.contains(n)))
+    .filter((n) => { const t = (n.innerText || '').trim(); return t.length > 0 && t.length < 40 && DATE_LABEL_RE.test(t); });
+  const groupDateOf = (card) => {
+    let label = null;
+    for (const n of dateLabels) {
+      if (n.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING) label = (n.innerText || '').trim(); else break;
+    }
+    return label;
+  };
+
   const items = cards.map((el) => {
-    let ls = linesOf(el);
+    // The card avatar shows the title's initials ("ง", "มต"): never take it as the title.
+    const avatar = el.querySelector('[data-testid="card-avatar"], .fui-Avatar');
+    const avatarText = avatar ? (avatar.innerText || '').trim() : '';
+    let ls = linesOf(el).filter((l, i) => !(i === 0 && avatarText && l === avatarText));
     let dueText = null;
     for (let i = 0; i < ls.length; i++) {
       if (DUE_RE.test(ls[i])) {
@@ -73,11 +89,12 @@ function pageProbe() {
         break;
       }
     }
+    if (dueText && !HAS_DATE_RE.test(dueText)) { const g = groupDateOf(el); if (g) dueText = `${dueText} ${g}`; }
     const statusLine = ls.find((l) => STATUS_RE.test(l));
     const status = statusLine ? statusLine.match(STATUS_RE)[1] : null;
 
     const firstOf = (sels) => { for (const s of sels) { const f = el.querySelector(s); if (f && (f.innerText || '').trim()) return f; } return null; };
-    const heading = firstOf(['[role="heading"]', 'h1, h2, h3, h4, h5, h6', '[data-testid*="title" i]', '[class*="title" i]:not([class*="subtitle" i])']);
+    const heading = firstOf(['.fui-CardHeader__header', '[role="heading"]', 'h1, h2, h3, h4, h5, h6', '[data-testid*="title" i]', '[class*="title" i]:not([class*="subtitle" i])']);
     let title = heading ? linesOf(heading)[0] : null;
     const classEl = firstOf(['[data-testid*="class" i]', '[class*="class-name" i], [class*="classname" i]', '[aria-label^="Class" i]', '[class*="course" i]']);
     let className = classEl ? linesOf(classEl)[0] : null;

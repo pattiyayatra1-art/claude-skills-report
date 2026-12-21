@@ -85,7 +85,7 @@ async function main() {
   let args;
   try {
     args = parseArgs(process.argv.slice(2), {
-      email: null, state: null, url: DEFAULT_URL, start: null, debugDir: null, mfaWait: '120', otcFile: null, timeout: '300', headed: false,
+      email: null, state: null, url: DEFAULT_URL, start: null, debugDir: null, mfaWait: '120', otcFile: null, timeout: '300', headed: false, netLog: false,
     });
   } catch (e) { console.error(`ERROR ${e.message}`); process.exit(6); }
   const pw = process.env.TEAMS_PW;
@@ -101,11 +101,36 @@ async function main() {
   const browser = await chromium.launch({ headless: !args.headed });
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'Asia/Bangkok', viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
+  // Diagnostics (no bodies, no headers): failed requests, HTTP errors and page errors, printed only with --net-log.
+  const netLog = [];
+  if (args.netLog) {
+    page.on('requestfailed', (r) => netLog.push(`FAIL ${r.method()} ${new URL(r.url()).host}${new URL(r.url()).pathname.slice(0, 60)} ${r.failure() && r.failure().errorText}`));
+    page.on('response', (r) => { if (r.status() >= 400) netLog.push(`HTTP ${r.status()} ${r.request().method()} ${new URL(r.url()).host}${new URL(r.url()).pathname.slice(0, 60)}`); });
+    page.on('request', (r) => { if (r.method() === 'POST') netLog.push(`POST ${new URL(r.url()).host}${new URL(r.url()).pathname.slice(0, 60)}`); });
+    page.on('pageerror', (e) => netLog.push(`PAGEERROR ${String(e.message).slice(0, 120)}`));
+  }
 
   const exitWith = async (code, line) => {
     if (line) say(line);
     await browser.close().catch(() => {});
     process.exit(code);
+  };
+  // Wrong password / user: keep evidence (screenshot + the page's own error text + host; never the password).
+  const wrongPw = async (why) => {
+    const dir = makeDebugDir(args.debugDir);
+    const shot = `${dir}/login-error.png`;
+    await page.screenshot({ path: shot, fullPage: true }).catch(() => {});
+    let msg = '';
+    for (const f of page.frames()) {
+      msg = await f.evaluate(() => {
+        const el = document.querySelector('#passwordError, #errorText, #usernameError, #error, .alert-error, [role="alert"]');
+        return el ? (el.innerText || '').trim() : '';
+      }).catch(() => '');
+      if (msg) break;
+    }
+    netLog.slice(-25).forEach((l) => say(`NET ${l}`));
+    say(`ERROR_DETAIL host=${new URL(page.url()).host} why=${why} text=${JSON.stringify(msg.slice(0, 200))} screenshot=${shot}`);
+    await exitWith(2, 'WRONG_PASSWORD_OR_USER');
   };
   const unknown = async (why) => {
     const dir = makeDebugDir(args.debugDir);
@@ -133,7 +158,7 @@ async function main() {
     await exitWith(0, `STATE_SAVED ${args.state} app=${rendered ? 'rendered' : 'blank'}`);
   };
 
-  let lastState = null; let stateSince = Date.now(); let emailDone = false; let pwDone = false; let mfaPrinted = null;
+  let lastState = null; let stateSince = Date.now(); let emailDone = false; let pwDone = false; let pwSubmits = 0; let mfaPrinted = null;
   while (Date.now() < overallDeadline) {
     const d = await detect(page, targetOrigin);
     if (d.state !== lastState) { lastState = d.state; stateSince = Date.now(); }
@@ -147,7 +172,7 @@ async function main() {
         break;
       }
       case 'error_pw':
-        await exitWith(2, 'WRONG_PASSWORD_OR_USER');
+        await wrongPw('error_shown');
         break;
       case 'email':
         if (!emailDone || inStateMs > 8000) {
@@ -158,18 +183,30 @@ async function main() {
           say('STEP email_submitted');
         }
         break;
-      case 'password':
-        if (!pwDone || inStateMs > 8000) {
-          if (pwDone) { await exitWith(2, 'WRONG_PASSWORD_OR_USER'); break; } // still on password page after submit
+      case 'password': {
+        // The page slides from the email step to the password step; a click during that animation is ignored.
+        // So: let it settle, fill, click Sign in; if nothing happens, click once more; only then give up.
+        const submit = async () => {
+          const input = d.frame.locator('input[type="password"]').first();
+          if ((await input.inputValue().catch(() => '')) !== pw) await input.fill(pw);
+          if (!(await clickPrimary(d.frame, /^(sign in|เข้าสู่ระบบ|next|ถัดไป|log ?in)$/i))) await input.press('Enter');
+          pwSubmits++; stateSince = Date.now();
+        };
+        if (!pwDone) {
+          await page.waitForTimeout(2500);
           const user = d.frame.locator('input[type="email"], input[name="UserName"], input[name="username"]').first();
           if (await user.isVisible().catch(() => false) && !(await user.inputValue().catch(() => ''))) await user.fill(args.email);
-          const input = d.frame.locator('input[type="password"]').first();
-          await input.fill(pw);
-          await input.press('Enter');
-          pwDone = true; stateSince = Date.now();
+          await submit();
+          pwDone = true;
           say('STEP password_submitted');
+        } else if (pwSubmits < 2 && inStateMs > 10000) {
+          await submit();
+          say('STEP password_resubmitted');
+        } else if (pwSubmits >= 2 && inStateMs > 15000) {
+          await wrongPw('still_on_password_page');
         }
         break;
+      }
       case 'mfa_number':
         if (mfaPrinted !== d.number) { say(`MFA_NUMBER ${d.number}`); mfaPrinted = d.number; }
         if (inStateMs > mfaWaitMs) await exitWith(3, 'MFA_TIMEOUT');

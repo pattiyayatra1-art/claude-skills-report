@@ -248,7 +248,8 @@ Always ask subagents for JSON only, and validate it (parse; on failure retry onc
 ## Teams re-login (chat session only, never in the scheduled run)
 
 When the owner asks in chat to log in again:
-1. `cd line-bot-agents/teams && TEAMS_PW='<password typed by the owner>' node teams_login.js --email <email> --state "$TMPDIR/teams_state.json"`
+1. `cd line-bot-agents/teams && TEAMS_PW='<password typed by the owner>' node teams_login.js --email <email> --state "$TMPDIR/teams_state.json" --mfa-wait 300`
+   (add `--net-log` to print failed requests if the sign-in page stalls)
    — pass the password only as that one command's environment; never write it to a file, log or memory, and do not
    repeat it back.
 2. Relay `MFA_NUMBER nn` to the owner immediately (they approve in Authenticator within 120 s).

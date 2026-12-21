@@ -44,6 +44,7 @@ const app = http.createServer((req, res) => {
   }
   if (u.pathname === '/assignments') return sendFile(res, 'assignments_list.html');
   if (u.pathname === '/cards') return sendFile(res, 'assignments_cards.html');
+  if (u.pathname === '/fluent') return sendFile(res, 'assignments_fluent.html');
   if (u.pathname === '/empty') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<p>No upcoming assignments</p>'); return; }
   if (u.pathname === '/broken') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<div>Something went wrong</div>'); return; }
   res.writeHead(404); res.end();
@@ -141,6 +142,22 @@ async function main() {
     const rq = j.items.find((i) => i.title === 'Reading quiz');
     assert.strictEqual(rq.due_at, null);
     assert.strictEqual(rq.due_text, 'Due 12/01/2027');
+  });
+
+  await test('fetch: real 2026 card layout → title not the avatar, date from the group label', async () => {
+    const state = path.join(tmp, 's2f.json'); const out = path.join(tmp, 'o2f.json');
+    stateWithSession(state);
+    const r = await run('teams_fetch.js', ['--state', state, '--out', out, '--url', `${base}/fluent`, '--now', NOW, '--no-tabs']);
+    assert.strictEqual(r.code, 0, `exit ${r.code} ${r.out} ${r.err}`);
+    const j = JSON.parse(fs.readFileSync(out, 'utf8'));
+    assert.strictEqual(j.items.length, 2, JSON.stringify(j.items));
+    const a = j.items.find((i) => i.title === 'Lab report 1');
+    assert.ok(a, 'title taken from the card header: ' + JSON.stringify(j.items.map((i) => i.title)));
+    assert.strictEqual(a.class_name, 'TEST101');
+    assert.strictEqual(a.due_at, '2026-12-24T23:59:00+07:00');
+    const b = j.items.find((i) => i.title === 'งานกลุ่ม บทที่ 3');
+    assert.strictEqual(b.class_name, 'TEST202');
+    assert.strictEqual(b.due_at, '2027-01-08T16:30:00+07:00');
   });
 
   await test('fetch: empty state → ok with 0 items', async () => {
