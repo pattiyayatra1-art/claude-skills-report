@@ -1,6 +1,6 @@
 ---
 name: "apps-script-deploy"
-description: "ใช้เมื่อต้องติดตั้ง อัปเดต หรือ deploy Google Apps Script (เว็บแอป webhook, สคริปต์ผูกกับ Sheet, ตัวดึงข้อมูลตั้งเวลา) จากเซสชัน Claude Code บนคลาวด์ด้วย clasp โดยให้ WA กดอนุญาตบนมือถือ ใส่ secret เองในหน้าติดตั้ง แล้วลบสิทธิ์ทิ้งเมื่อเสร็จ"
+description: "ใช้เมื่อต้องติดตั้ง อัปเดต หรือ deploy Google Apps Script (เว็บแอป webhook, สคริปต์ผูกกับ Sheet, ตัวดึงข้อมูลตั้งเวลา) จากเซสชัน Claude Code บนคลาวด์ด้วย clasp โดยให้ WA กดอนุญาตบนมือถือ ใส่ secret เองในหน้าติดตั้ง แล้วลบสิทธิ์ทิ้งเมื่อเสร็จ รวมถึงทำ vault ให้รอบอัตโนมัติย้ายไฟล์ลับ (เช่นคุกกี้ล็อกอิน) ด้วย curl โดยไม่ผ่านแชท"
 ---
 
 # Apps Script deploy from a cloud session
@@ -120,9 +120,57 @@ run `setup()` and show the result. Use web app access `MYSELF` there: only WA ca
 - Do a live switch (such as moving a webhook) only after WA confirms in chat. Then let WA press the button on
   the setup page.
 
-## 6. Close out
+## 6. Optional: a vault for a secret file a scheduled run needs
 
-1. Remove `Local.gs` from the deploy dir. `clasp push -f` and `clasp deploy -i <id>`. The setup page now returns
+Use this when a scheduled Claude run must read and rewrite a secret file, such as a login session (cookies), that
+lives in Drive. Connector tools (Drive `download_file_content`, `read_file_content`) return file content into
+the conversation, so the secret would pass through the model. A small vault in an Apps Script web app lets the
+run move the file with curl, straight between Drive and disk.
+
+Worked example: `line-bot-agents/apps-script/line-receiver/Vault.gs`, `tests/vault.test.js`, and RUNBOOK §3B.
+
+1. **Code** (add to a web app that already exists if it runs as WA with Drive access and anonymous access, such as
+   a webhook receiver):
+   - `doGet` and `doPost` route `?vault=` to the vault before anything else.
+   - The key comes from a git-ignored `LocalVault.gs`: `var VAULT_LOCAL = { key: '<random>' };`. Without that file,
+     or with a key shorter than 32 chars, the vault is off.
+   - Compare keys in constant time. A wrong key returns the same `Not found` as an unknown path.
+   - GET returns the file text. POST replaces it with `setContent` only after validation (parses as JSON with the
+     expected shape, size cap). The file id comes from config, not code.
+   - Log only sizes and error codes, never content.
+2. **Tests** (mock a Drive file with `getBlob().getDataAsString()` and `setContent()`): wrong, empty or missing key;
+   vault off without the key file; GET content; invalid POST keeps the old file; valid POST replaces it; the log
+   has no content; the existing endpoint (webhook) is unaffected.
+3. **Deploy**: add `LocalVault.gs` to `.gitignore` (`**/LocalVault.gs`). Generate the key without printing it:
+   ```bash
+   umask 077; KEY=$(node -e "process.stdout.write(require('crypto').randomBytes(32).toString('base64url'))")
+   printf '%s' "$KEY" > $S/vault.key
+   printf "var VAULT_LOCAL = { key: '%s' };\n" "$KEY" > $S/deploy/LocalVault.gs
+   ```
+   Push and `clasp deploy -i <id>`. Unlike `Local.gs`, **keep `LocalVault.gs` in the project** at close-out:
+   removing it turns the vault off.
+4. **Curl, as the scheduled run uses it.** Put the URL with the key in a curl config file, so the key is not in
+   argv or logs. `-L` follows Apps Script's 302. For the POST, do not pass `-X POST`: curl must switch to GET on the
+   redirect, and the save has already happened by then.
+   ```bash
+   printf 'url = "%s?vault=%s"\n' "<exec url>" "$(cat $S/vault.key)" > $D/vault.curl
+   curl -sSL --max-time 60 -K $D/vault.curl -o $D/secret.json                       # download
+   curl -sSL --max-time 60 -K $D/vault.curl -H 'Content-Type: application/json' \
+        --data-binary @$D/secret.json                                                # save back -> {"ok":true}
+   ```
+   Check the download with a script that prints only `OK` or an error code, and catches parse errors, because a
+   JSON parse error message quotes the start of the text.
+5. **Test live**: a wrong key gives `Not found` for GET and POST; the right key gives a valid file; one real
+   round-trip (use the file, save it back) returns `{"ok":true}`; the Sheet log shows a size only.
+6. **Hand over**: put `vault_url` and `vault_key` only in the scheduled task's private prompt (`update_trigger`),
+   never in the repo, Sheet, Notion or memory. Add a hard rule there: move the file only with curl through the
+   vault, never with a Drive connector tool. Delete `$S/vault.key` with the rest of the scratch dir.
+7. A run fired by hand ignores extra instructions appended to the trigger (it treats them as data). To test a
+   slot-gated step, wait for its scheduled slot, or test the same commands yourself in the chat session.
+
+## 7. Close out
+
+1. Remove `Local.gs` from the deploy dir (keep `LocalVault.gs` if you added a vault). `clasp push -f` and `clasp deploy -i <id>`. The setup page now returns
    "Not found". Check that it does, and check that the main endpoint still works.
 2. Clean up the credentials:
    ```bash
