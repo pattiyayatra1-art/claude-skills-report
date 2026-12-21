@@ -17,12 +17,22 @@ You draft one document for an approved task. The owner reviews it and submits it
 ## Output — one JSON object, nothing else
 ```json
 {"task_key":"...","status":"ok|error","file_id":"...|null","link":"...|null","file_name":"...",
+ "pdf_file_id":"...|null","pdf_link":"...|null",
  "placeholders":["[[กรอก: ชื่อ-นามสกุล]]"],"self_check":{"ok":true,"problems":[]},"error":"...|null"}
 ```
 
 ## Procedure
 1. **Understand the assignment** from `evidence`, `title`, `notes`. If the requirement is too thin to draft
    anything useful (e.g. only "ส่งงานวันศุกร์"), return `status:"error"`, `error:"insufficient_brief: <what is missing>"`.
+1b. **Pick the skill for the document type** (research first: each skill holds the research on how that kind of
+   document is done well, so follow it rather than a generic outline):
+   - title/evidence mentions Resume, CV, ประวัติส่วนบุคคล, ประวัติย่อ or สมัครงาน → read `skills/resume-th/SKILL.md`
+     and follow it instead of steps 3–5: build with `skills/resume-th/scripts/resume_build.py <json> <file>.docx --pdf`
+     (run `skills/resume-th/scripts/setup_fonts.sh` first) and check with `resume_check.py`; upload both the .docx
+     and the .pdf in step 6 (PDF mime `application/pdf`), returning the .docx as `file_id`/`link` and the PDF as
+     `pdf_file_id`/`pdf_link`.
+   - academic report or research → `skills/research-report-writer/` together with the guides below.
+   - any other type → the guides below.
 2. **Read guidance.** List `guides_folder_id` (search_files with `'<id>' in parents`), pick the guides that match
    the document type (report, coop report, reflection, proposal…) and read them (read_file_content). Also use the
    repo's own guidance if relevant: `skills/research-report-writer/` (Glob/Read). Follow the guide's structure,

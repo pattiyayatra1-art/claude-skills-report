@@ -184,7 +184,7 @@ Then one `task-registry` call mode `patch` to store `calendar_event_id`s and doc
 3. For each, call **`doc-builder`** (they may run in parallel) with
    `{task_key, title, course, due_at, evidence, source_link, notes, guides_folder_id, drive_docs_folder_id, owner_name}`.
    - success → patch `ไฟล์ผลงาน = <link>`, `สถานะ = รอตรวจ`, `ขั้นถัดไป = "วาตรวจและกรอกช่องสีเหลือง แล้วส่งเอง"`;
-     queue text "ร่างเอกสาร <title> เสร็จแล้ว: <link>\nช่องสีเหลืองคือข้อมูลส่วนตัวที่ต้องกรอกเอง ระบบไม่ได้กดส่งงานให้".
+     queue text "ร่างเอกสาร <title> เสร็จแล้ว: <link>\n(PDF: <pdf_link>, only when doc-builder returned one)\nช่องสีเหลืองคือข้อมูลส่วนตัวที่ต้องกรอกเอง ระบบไม่ได้กดส่งงานให้".
    - failure 1st time → `ขั้นถัดไป = "doc_retry: <reason ≤ 80 chars>"` (stays กำลังทำ, retried next run).
    - failure when `ขั้นถัดไป` already starts with `doc_retry` → `สถานะ = ติดปัญหา`, include in steward errors.
 
