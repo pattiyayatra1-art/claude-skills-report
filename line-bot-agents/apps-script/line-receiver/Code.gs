@@ -9,7 +9,7 @@
 var TZ_OFFSET_HOURS = 7; // Asia/Bangkok, no DST
 var LINE_API = 'https://api.line.me';
 var LINE_DATA_API = 'https://api-data.line.me';
-var CLAUDE_ROUNDS = 'Claude จะตอบละเอียดในรอบถัดไป (07/12/17/21 น.)';
+var CLAUDE_ROUNDS = 'Claude จะตอบละเอียดในรอบถัดไป (07/17 น.)';
 var CACHE_TTL = 21600; // 6 hours, CacheService max
 
 var HEADERS = {
@@ -38,7 +38,8 @@ var CONFIG_DEFAULTS = [
   ['retention_days', '0'],
   ['teams_session', 'none'],
   ['last_claude_run', ''],
-  ['teams_state_file_id', '']
+  ['teams_state_file_id', ''],
+  ['public_image_days', '7']
 ];
 
 var ACTION_LABELS = { approve: 'อนุญาตให้ทำ', decline: 'ไม่ทำ', later: 'ไว้ทีหลัง' };
@@ -411,7 +412,8 @@ function saveContent_(message, receivedIso) {
   blob.setName(name);
   var folderId = prop_('IMAGES_FOLDER_ID');
   if (!folderId) throw new Error('IMAGES_FOLDER_ID not set: run setup()');
-  // Private by default: the file inherits the folder's (owner-only) access. Never call setSharing.
+  // Private by default: the file inherits the folder's (owner-only) access. Only Qa.gs shares an image,
+  // when the owner asks for it in chat, and makes it private again after public_image_days.
   var file = DriveApp.getFolderById(folderId).createFile(blob);
   return file.getId();
 }
@@ -560,7 +562,8 @@ function handleEvent_(ev, ctx, out) {
     } else if (isOwner) {
       out.actions.push(function () {
         startLoading_(src.userId);
-        reply_(ev.replyToken, instantAnswer_(text));
+        var qa = text.length >= 2 ? qaMaybeFire_() : 'off'; // Qa.gs
+        reply_(ev.replyToken, instantAnswer_(text, qa));
       });
     }
   }
@@ -702,11 +705,12 @@ function search_(kws) {
   return found.slice(0, LIMIT);
 }
 
-function instantAnswer_(question) {
+function instantAnswer_(question, qaState) {
+  var footer = qaFooter_(qaState); // Qa.gs
   var kws = keywords_(question);
   var matches = kws.length ? search_(kws) : [];
   if (!matches.length) {
-    return 'ไม่พบข้อความที่ตรงกับ "' + truncate_(kws.join(' '), 60) + '" ในข้อมูลที่เก็บไว้\n\n' + CLAUDE_ROUNDS;
+    return 'ไม่พบข้อความที่ตรงกับ "' + truncate_(kws.join(' '), 60) + '" ในข้อมูลที่เก็บไว้\n\n' + footer;
   }
   var lines = ['ผลค้นหาเบื้องต้น (' + truncate_(kws.join(' '), 60) + '):'];
   matches.forEach(function (m, i) {
@@ -715,7 +719,7 @@ function instantAnswer_(question) {
     lines.push(m.snip);
   });
   lines.push('');
-  lines.push(CLAUDE_ROUNDS);
+  lines.push(footer);
   return lines.join('\n');
 }
 
@@ -816,16 +820,27 @@ function sendOutbox() {
         var kind = String(row[2]);
         var result;
         try {
-          var messages;
-          if (kind === 'text') messages = textMessages_(row[3]);
-          else if (kind === 'approval') messages = [approvalMessage_(cellStr_(row[3]))];
-          else throw new Error('unknown kind: ' + kind);
-          var res = lineFetch_('post', LINE_API + '/v2/bot/message/push',
-            { to: owner, messages: messages }, { 'X-Line-Retry-Key': retryKey_(outId) });
-          var code = res.getResponseCode();
-          if (code === 200) result = ['sent', nowIso_(), ''];
-          else if (code === 409) result = ['sent', nowIso_(), 'already accepted (retry key)'];
-          else result = ['error', nowIso_(), truncate_(redact_('HTTP ' + code + ' ' + res.getContentText()), 500)];
+          var batches;
+          var note = '';
+          if (kind === 'text') batches = [textMessages_(row[3])];
+          else if (kind === 'approval') batches = [[approvalMessage_(cellStr_(row[3]))]];
+          else if (kind === 'images') {
+            var ib = imageBatches_(cellStr_(row[3])); // Qa.gs
+            batches = ib.batches;
+            if (ib.skipped) note = ib.skipped + ' file(s) skipped (unknown id or not JPEG/PNG)';
+            if (!batches.length) throw new Error('no sendable image (' + note + ')');
+          } else throw new Error('unknown kind: ' + kind);
+          var errs = [];
+          var dup = false;
+          batches.forEach(function (messages, k) {
+            var res = lineFetch_('post', LINE_API + '/v2/bot/message/push', { to: owner, messages: messages },
+              { 'X-Line-Retry-Key': retryKey_(k ? outId + '#' + k : outId) });
+            var code = res.getResponseCode();
+            if (code === 409) dup = true;
+            else if (code !== 200) errs.push('HTTP ' + code + ' ' + res.getContentText());
+          });
+          if (!errs.length) result = ['sent', nowIso_(), dup ? 'already accepted (retry key)' : note];
+          else result = ['error', nowIso_(), truncate_(redact_(errs.join(' | ')), 500)];
         } catch (err) {
           result = ['error', nowIso_(), truncate_(redact_(errMsg_(err)), 500)];
         }
@@ -873,8 +888,10 @@ function cleanup() {
         if (!isNaN(t) && t < logCut) oldLogs.push(lg.firstRow + i);
       });
       if (oldLogs.length) deleteSheetRows_(lg.sheet, oldLogs);
+      var unshared = revokeExpiredShares_(); // Qa.gs
       logRow('INFO', 'cleanup', 'retention_days=' + days + (days > 0 ? '' : ' (keep forever)') +
-        ' events_deleted=' + deleted + ' files_trashed=' + trashed + ' log_deleted=' + oldLogs.length);
+        ' events_deleted=' + deleted + ' files_trashed=' + trashed + ' log_deleted=' + oldLogs.length +
+        ' images_made_private=' + unshared);
     });
   } catch (err) {
     logRow('ERROR', 'cleanup', errMsg_(err));

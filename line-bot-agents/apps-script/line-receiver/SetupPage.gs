@@ -6,7 +6,8 @@
  *
  * Deploy-time constants come from Local.gs, which is generated at deploy time and never committed:
  *   var SETUP_LOCAL = { code: '<random>', execUrl: 'https://script.google.com/macros/s/<id>/exec',
- *                       webhookKey: '<random>', sheetId: '<id>', switchEnabled: false };
+ *                       webhookKey: '<random>', sheetId: '<id>', switchEnabled: false,
+ *                       qaRoutineId: 'trig_...' };   // optional: enables the "Claude answers now" box (Qa.gs)
  * Without Local.gs (or with a wrong code) the page answers "Not found" and does nothing.
  */
 
@@ -44,7 +45,8 @@ function setupStatus(code) {
   var l = setupLocal_();
   var st = {
     tokenSet: !!token_(), botName: '', ownerSet: !!getConfig_('owner_user_id'), ownerCode: '',
-    triggers: 0, webhook: 'unknown', webhookActive: null, switchEnabled: !!l.switchEnabled
+    triggers: 0, webhook: 'unknown', webhookActive: null, switchEnabled: !!l.switchEnabled,
+    qaAvailable: !!l.qaRoutineId, qaSet: qaConfigured_()
   };
   try { st.triggers = ScriptApp.getProjectTriggers().length; } catch (e) { st.triggers = -1; }
   if (!st.ownerSet) st.ownerCode = prop_('OWNER_SETUP_CODE') || '';
@@ -82,6 +84,34 @@ function setupSaveToken(code, token) {
   setup();
   logRow('INFO', 'setupPage', 'Token saved and setup() ran for bot "' + (bot.displayName || '?') + '"');
   return { ok: true, botName: bot.displayName || '', status: setupStatus(code) };
+}
+
+/** Stores the API-trigger token of the Q&A scheduled task (Qa.gs). Checks the format only. */
+function setupSaveQaToken(code, token) {
+  setupCheck_(code);
+  var l = setupLocal_();
+  if (!l.qaRoutineId) return { ok: false, message: 'ยังไม่ได้เปิดส่วนนี้ ให้บอก Claude ก่อน' };
+  token = String(token || '').replace(/\s+/g, '');
+  if (token.indexOf(QA_TOKEN_PREFIX) !== 0 || token.length < 40) {
+    return { ok: false, message: 'token ไม่ถูกรูปแบบ ต้องขึ้นต้นด้วย ' + QA_TOKEN_PREFIX + ' ให้คัดลอกใหม่ทั้งหมด' };
+  }
+  var p = props_();
+  p.setProperty('QA_FIRE_TOKEN', token);
+  p.setProperty('QA_ROUTINE_ID', String(l.qaRoutineId));
+  logRow('INFO', 'setupPage', 'Claude Q&A token saved');
+  return { ok: true, status: setupStatus(code) };
+}
+
+/** Fires the Q&A task once to check the token. The session finds no question and stops. */
+function setupTestQa(code) {
+  setupCheck_(code);
+  if (!qaConfigured_()) return { ok: false, message: 'ยังไม่ได้บันทึก token' };
+  var r;
+  try { r = qaFire_('setup_test'); } catch (e) { return { ok: false, message: 'เรียกไม่สำเร็จ: ' + errMsg_(e) }; }
+  logRow(r.ok ? 'INFO' : 'WARN', 'setupPage', 'Claude Q&A test fire: HTTP ' + r.code);
+  if (r.ok) return { ok: true };
+  var why = { 401: 'token ไม่ถูกต้อง หรือถูกสร้างใหม่แทนแล้ว', 404: 'ไม่พบงานตั้งเวลา', 400: 'งานตั้งเวลาถูกปิดอยู่', 429: 'เรียกถี่เกินไป รอสักครู่' }[r.code];
+  return { ok: false, message: 'HTTP ' + r.code + (why ? ' (' + why + ')' : '') };
 }
 
 /** Points the LINE webhook at this web app and asks LINE to test it. Only when switchEnabled. */
@@ -125,6 +155,10 @@ function setupPageHtml_(code) {
     '<button id="saveBtn" onclick="saveTok()">บันทึกและติดตั้ง</button><div id="tokMsg"></div></div>',
     '<div class="box" id="switchBox" style="display:none"><b>2. ย้าย webhook จาก Make มาระบบใหม่</b><br>',
     'กดแล้ว Make จะไม่ได้รับข้อความใหม่อีก<br><button onclick="sw()">ย้าย webhook</button><div id="swMsg"></div></div>',
+    '<div class="box" id="qaBox" style="display:none"><b>Claude ตอบทันที</b><br>',
+    'วาง token จาก claude.ai/code/routines > LINE Bot Hub Q&A > API trigger (ขึ้นต้นด้วย sk-ant-oat01-)<br>',
+    '<input id="qtok" type="password" autocomplete="off" placeholder="วาง token ที่นี่">',
+    '<button id="qaBtn" onclick="saveQa()">บันทึก</button> <button onclick="testQa()">ทดสอบ</button><div id="qaMsg"></div></div>',
     '<script>',
     'var C=' + c + ';',
     'function esc(s){return String(s).replace(/[&<>]/g,function(x){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[x];});}',
@@ -134,9 +168,18 @@ function setupPageHtml_(code) {
     'var wh={"new":"<span class=ok>ระบบใหม่ ✓</span>","old":"ระบบเดิม (Make)","none":"ยังไม่ได้ตั้ง","unknown":"-"}[st.webhook];',
     'h+="<div>webhook ตอนนี้ชี้ไปที่: "+wh+(st.webhookActive===false?" <span class=bad>(Use webhook ปิดอยู่)</span>":"")+"</div>";',
     'if(st.ownerSet){h+="<div class=ok>✓ ผูกบัญชีเจ้าของแล้ว</div>";}',
+    'if(st.qaAvailable){h+=(st.qaSet?"<div class=ok>✓ Claude ตอบทันที: ใส่ token แล้ว</div>":"<div class=bad>✗ Claude ตอบทันที: ยังไม่ได้ใส่ token</div>");}',
     'else if(st.ownerCode&&st.webhook==="new"){h+="<div>3. ส่งข้อความนี้หาบอทในแชทส่วนตัว:<div class=code>/owner "+esc(st.ownerCode)+"</div></div>";}',
     'document.getElementById("status").innerHTML=h;',
-    'document.getElementById("switchBox").style.display=(st.tokenSet&&st.switchEnabled&&st.webhook!=="new")?"block":"none";}',
+    'document.getElementById("switchBox").style.display=(st.tokenSet&&st.switchEnabled&&st.webhook!=="new")?"block":"none";',
+    'document.getElementById("qaBox").style.display=(st.tokenSet&&st.qaAvailable)?"block":"none";}',
+    'function saveQa(){var t=document.getElementById("qtok").value;document.getElementById("qaBtn").disabled=true;',
+    'google.script.run.withSuccessHandler(function(r){document.getElementById("qaBtn").disabled=false;document.getElementById("qtok").value="";',
+    'document.getElementById("qaMsg").innerHTML=r.ok?"<span class=ok>บันทึกแล้ว กดทดสอบได้เลย</span>":"<span class=bad>"+esc(r.message)+"</span>";',
+    'if(r.ok)show(r.status);}).withFailureHandler(function(e){document.getElementById("qaBtn").disabled=false;fail(e);}).setupSaveQaToken(C,t);}',
+    'function testQa(){document.getElementById("qaMsg").textContent="กำลังเรียก Claude…";',
+    'google.script.run.withSuccessHandler(function(r){document.getElementById("qaMsg").innerHTML=r.ok?',
+    '"<span class=ok>เรียก Claude สำเร็จ ✓</span>":"<span class=bad>"+esc(r.message)+"</span>";}).withFailureHandler(fail).setupTestQa(C);}',
     'function fail(e){alert("ผิดพลาด: "+(e&&e.message?e.message:e));}',
     'function load(){google.script.run.withSuccessHandler(show).withFailureHandler(fail).setupStatus(C);}',
     'function saveTok(){var t=document.getElementById("tok").value;document.getElementById("saveBtn").disabled=true;',

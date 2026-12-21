@@ -96,7 +96,8 @@ function makeDrive() {
           id: fid, name: blob.getName(), folder: id, trashed: false, blob,
           getId() { return fid; },
           setTrashed(t) { file.trashed = t; },
-          setSharing() { sharingCalls.push(fid); }
+          getMimeType() { return blob.getContentType(); },
+          setSharing(access, perm) { file.sharing = access; sharingCalls.push({ id: fid, access, perm }); }
         };
         files[fid] = file;
         return file;
@@ -111,6 +112,8 @@ function makeDrive() {
   }
   const root = [];
   const DriveApp = {
+    Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK', PRIVATE: 'PRIVATE' },
+    Permission: { VIEW: 'VIEW', NONE: 'NONE' },
     createFolder(n) { const f = makeFolder(n, null); root.push(f); return f; },
     getFoldersByName(n) { return iter(root.filter((f) => f.name === n)); },
     getFolderById(id) { if (!folders[id]) throw new Error('No folder ' + id); return folders[id]; },
@@ -270,7 +273,13 @@ function load(relFile, opts) {
     }
   };
   vm.createContext(context);
-  for (const rel of [relFile].concat(opts.extraFiles || [])) {
+  // Apps Script loads every file of a project, so do the same (main file first, then its siblings).
+  const dir = path.dirname(relFile);
+  const siblings = fs.readdirSync(path.join(__dirname, '..', dir)).filter((f) => f.endsWith('.gs'))
+    .map((f) => path.join(dir, f)).filter((f) => f !== relFile && !/Local(Vault)?\.gs$/.test(f));
+  const files = [relFile];
+  siblings.concat(opts.extraFiles || []).forEach((f) => { if (!files.includes(f)) files.push(f); });
+  for (const rel of files) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'), context, { filename: rel });
   }
   if (opts.extraSource) vm.runInContext(opts.extraSource, context, { filename: 'Local.gs' });

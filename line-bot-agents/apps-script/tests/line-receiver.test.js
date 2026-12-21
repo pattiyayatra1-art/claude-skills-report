@@ -74,7 +74,7 @@ test('setup creates tabs, headers, folders, keys, triggers and is idempotent', (
   assert.equal(script.triggers.length, 2);
   assert.equal(drive.root.length, 1);
   assert.equal(props.store.WEBHOOK_KEY, key);
-  assert.equal(ss.rows('config').length, 5);
+  assert.equal(ss.rows('config').length, 6);
 });
 
 test('setup reuses existing LINE Bot Hub folders found by name', () => {
@@ -209,7 +209,7 @@ test('owner DM gets an instant reply with matches from group history and classro
   const text = rep[0].payload.messages[0].text;
   assert.match(text, /รายงานการตลาด/);
   assert.match(text, /Classroom: การตลาดเบื้องต้น/);
-  assert.ok(text.trim().endsWith('Claude จะตอบละเอียดในรอบถัดไป (07/12/17/21 น.)'));
+  assert.ok(text.trim().endsWith('Claude จะตอบละเอียดในรอบถัดไป (07/17 น.)'));
   assert.ok(!text.includes('เรื่องอื่นไม่เกี่ยว'));
   const numbered = text.split('\n').filter((l) => /^\d\) /.test(l));
   assert.ok(numbered.length >= 1 && numbered.length <= 3);
@@ -241,7 +241,7 @@ test('owner search with no match says so with the same ending', () => {
   post(env, [textEvent(ownerSrc, 'ฟิสิกส์ควอนตัม')]);
   const text = replies(env)[0].payload.messages[0].text;
   assert.match(text, /^ไม่พบข้อความ/);
-  assert.ok(text.endsWith('Claude จะตอบละเอียดในรอบถัดไป (07/12/17/21 น.)'));
+  assert.ok(text.endsWith('Claude จะตอบละเอียดในรอบถัดไป (07/17 น.)'));
 });
 
 test('owner postback is recorded in decisions and acknowledged; others ignored', () => {
