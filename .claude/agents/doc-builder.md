@@ -16,7 +16,7 @@ You draft one document for an approved task. The owner reviews it and submits it
 
 ## Output — one JSON object, nothing else
 ```json
-{"task_key":"...","status":"ok|error","file_id":"...|null","link":"...|null","file_name":"...",
+{"task_key":"...","status":"ok|error|needs_skill","doc_type":"...|null","file_id":"...|null","link":"...|null","file_name":"...",
  "pdf_file_id":"...|null","pdf_link":"...|null",
  "placeholders":["[[กรอก: ชื่อ-นามสกุล]]"],"self_check":{"ok":true,"problems":[]},"error":"...|null"}
 ```
@@ -32,7 +32,9 @@ You draft one document for an approved task. The owner reviews it and submits it
      and the .pdf in step 6 (PDF mime `application/pdf`), returning the .docx as `file_id`/`link` and the PDF as
      `pdf_file_id`/`pdf_link`.
    - academic report or research → `skills/research-report-writer/` together with the guides below.
-   - any other type → the guides below.
+   - any other type → **do not draft** (owner rule 2026-12-21: no skill, no draft). Return
+     `status:"needs_skill"`, `doc_type:"<short Thai name of the document type>"`, all file fields null. The
+     orchestrator holds the task and tells the owner, who builds the skill with Claude in chat first.
 2. **Read guidance.** List `guides_folder_id` (search_files with `'<id>' in parents`), pick the guides that match
    the document type (report, coop report, reflection, proposal…) and read them (read_file_content). Also use the
    repo's own guidance if relevant: `skills/research-report-writer/` (Glob/Read). Follow the guide's structure,

@@ -24,10 +24,10 @@ function qaConfigured_() {
   return !!(prop_('QA_FIRE_TOKEN') && prop_('QA_ROUTINE_ID'));
 }
 
-/** Fires the Q&A task. Returns {ok, code}. Never logs or returns the token. */
-function qaFire_(note) {
-  var token = prop_('QA_FIRE_TOKEN');
-  var id = prop_('QA_ROUTINE_ID');
+/** Fires a scheduled task over its API trigger. Returns {ok, code}. Never logs or returns the token. */
+function routineFire_(tokenProp, idProp, note) {
+  var token = prop_(tokenProp);
+  var id = prop_(idProp);
   if (!token || !id) return { ok: false, code: 0 };
   var res = UrlFetchApp.fetch(QA_FIRE_URL.replace('{id}', encodeURIComponent(id)), {
     method: 'post',
@@ -38,10 +38,15 @@ function qaFire_(note) {
       'anthropic-version': '2023-06-01',
       'anthropic-beta': 'experimental-cc-routine-2026-04-01'
     },
-    payload: JSON.stringify({ text: String(note || 'owner_question') })
+    payload: JSON.stringify({ text: String(note || 'fire') })
   });
   var code = res.getResponseCode();
   return { ok: code >= 200 && code < 300, code: code };
+}
+
+/** Fires the Q&A task. Returns {ok, code}. */
+function qaFire_(note) {
+  return routineFire_('QA_FIRE_TOKEN', 'QA_ROUTINE_ID', note || 'owner_question');
 }
 
 /**

@@ -36,7 +36,13 @@ Answer the owner (WA) in Thai.
    coop company database (finance major, PDF per year on the coop office's shared Drive folder), a contact check with
    each company (owner does it), database screenshots, the attached Word form, one PDF. The owner's first pick is not
    in the finance lists 2565-2569, so the owner must pick from the lists. The attached form is only in Teams
-   (Reference materials), not on Drive. Pending owner decision: which 3 companies; "instant draft on approve" design.
+   (Reference materials), not on Drive. Owner chose (2026-12-21): บล.บัวหลวง, บล.ฟิลลิป, ทิสโก้. Waiting for the form file.
+0d. Instant drafting on approve (owner said yes 2026-12-21, Sonnet, no draft without a skill): receiver `Doc.gs`
+   fires the scheduled task "LINE Bot Hub เอกสาร" (no cron, Sonnet, runs `claude/DOC_RUNBOOK.md`); doc-builder
+   returns `needs_skill` for types without a skill and RUNBOOK §8.3 holds them (`รอสกิล`). Tests pass (61).
+   To finish: clasp login → clone the receiver → add `docRoutineId` to Local.gs → push + `deploy -i` → owner adds
+   Sheets + Notion + Drive connectors and an API trigger token to the new task, pastes the token on the setup page,
+   presses ทดสอบ.
 1. Check the Sheet after the first real group messages: new rows (not `make:`) in `events`, no ERROR rows in
    `log`, `outbox` rows reach `sent`. (`owner_user_id` is set.) `classroom` should refresh every 4 h.
 2. Read the next runs' results (Teams included) and adjust triage if the brief is noisy.

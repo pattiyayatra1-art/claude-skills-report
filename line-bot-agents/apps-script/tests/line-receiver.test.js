@@ -256,7 +256,7 @@ test('owner postback is recorded in decisions and acknowledged; others ignored',
   assert.deepEqual([d[0][0], d[0][1], d[0][2], d[0][4]], ['PB1', 'line:EV42', 'approve', 'new']);
   const rep = replies(env);
   assert.equal(rep.length, 1);
-  assert.equal(rep[0].payload.messages[0].text, 'รับทราบ: อนุญาตให้ทำ');
+  assert.match(rep[0].payload.messages[0].text, /^รับทราบ: อนุญาตให้ทำ\n/);
 });
 
 test('sendOutbox pushes text (split) and approval flex, and updates status', () => {

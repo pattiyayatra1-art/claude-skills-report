@@ -180,13 +180,20 @@ Then one `task-registry` call mode `patch` to store `calendar_event_id`s and doc
    After the Notion write succeeds set the decision row `E = consumed`.
 2. Doc queue = open tasks with `สถานะ = กำลังทำ`, `ต้องทำเอกสาร = true`, empty `ไฟล์ผลงาน`
    (from 3A plus the ones approved just now). Skip any task whose `ขั้นถัดไป` starts with `รอสกิล`: the owner
-   is building a skill for that document type with Claude in chat, so do not draft it and do not change it. Sort by `due_at` (nulls last). Take `max_docs_per_run` (2).
+   is building a skill for that document type with Claude in chat, so do not draft it and do not change it. Also skip a task whose `ขั้นถัดไป` starts with `กำลังร่าง` and whose
+   time in it is less than 60 minutes old: the instant doc run (`DOC_RUNBOOK.md`) is drafting it. Sort by `due_at`
+   (nulls last). Take `max_docs_per_run` (2). Before calling doc-builder for a task, patch
+   `ขั้นถัดไป = "กำลังร่าง <NOW>"` (the claim), so the other run skips it.
 3. For each, call **`doc-builder`** (they may run in parallel) with
    `{task_key, title, course, due_at, evidence, source_link, notes, guides_folder_id, drive_docs_folder_id, owner_name}`.
    - success → patch `ไฟล์ผลงาน = <link>`, `สถานะ = รอตรวจ`, `ขั้นถัดไป = "วาตรวจและกรอกช่องสีเหลือง แล้วส่งเอง"`;
      queue text "ร่างเอกสาร <title> เสร็จแล้ว: <link>\n(PDF: <pdf_link>, only when doc-builder returned one)\nช่องสีเหลืองคือข้อมูลส่วนตัวที่ต้องกรอกเอง ระบบไม่ได้กดส่งงานให้".
    - failure 1st time → `ขั้นถัดไป = "doc_retry: <reason ≤ 80 chars>"` (stays กำลังทำ, retried next run).
    - failure when `ขั้นถัดไป` already starts with `doc_retry` → `สถานะ = ติดปัญหา`, include in steward errors.
+   - `needs_skill` → no draft (owner rule: a document type without a skill is not drafted). Patch
+     `ขั้นถัดไป = "รอสกิล: <doc_type> (สร้างสกิลกับ Claude ในแชทก่อน)"` (stays กำลังทำ) and queue text
+     "งาน <title> ยังไม่มีสกิลสำหรับ <doc_type> ระบบจึงยังไม่ร่าง พักไว้ก่อน\nบอก Claude ในแชทว่า \"สร้างสกิล <doc_type>\" แล้วจะร่างให้".
+     The hold rule in step 2 keeps it out of later runs.
 
 ## 9. Urgent pushes and answers
 

@@ -516,7 +516,10 @@ function handleEvent_(ev, ctx, out) {
     prow.note = 'recorded in decisions';
     out.rows.push(rowArray_(prow));
     out.decisions.push([ev.__id, pb.task, pb.act, ctx.now, 'new']);
-    out.actions.push(function () { reply_(ev.replyToken, 'รับทราบ: ' + ACTION_LABELS[pb.act]); });
+    out.actions.push(function () {
+      if (pb.act === 'approve') reply_(ev.replyToken, docApproveReply_(docMaybeFire_())); // Doc.gs
+      else reply_(ev.replyToken, 'รับทราบ: ' + ACTION_LABELS[pb.act]);
+    });
     return;
   }
 
