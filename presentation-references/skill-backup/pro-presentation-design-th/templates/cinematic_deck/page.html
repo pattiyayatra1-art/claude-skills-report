@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%NAME%%</title>
+<meta name="claude:search" content="%%ABOUT%%">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;margin:0}
+body{background:%%C.d2%%;color:%%C.ink%%;font-family:"Leelawadee UI","Noto Sans","Noto Sans Thai",sans-serif}
+#view{position:fixed;inset:0;overflow:hidden}
+section{position:absolute;inset:0;overflow:hidden;visibility:hidden;will-change:transform,clip-path}
+/* every slide is drawn on a 1333 x 750 board and scaled to the window */
+.board{position:absolute;left:50%;top:50%;width:1333.3px;height:750px;overflow:hidden;transform:translate(-50%,-50%) scale(var(--k,1))}
+.board div,.board>*,.board b{position:absolute}.board div>span{position:absolute}
+table b{position:static!important}.t{line-height:1.34;white-space:pre;font-weight:400}.mid{display:flex;align-items:center}.mid .tx{flex:1}.t .tx{display:block}
+.im{overflow:hidden}.im img{width:100%;height:100%;object-fit:cover;display:block;will-change:transform}
+.reel{overflow:hidden;font-weight:700;text-align:center}.reel>div{position:static!important;will-change:transform}.reel>div>span{position:static!important;display:block}
+.m{display:inline-block;overflow:hidden;vertical-align:top;white-space:pre;padding:.3em .05em .3em 0;margin:-.3em -.05em -.3em 0}.u{display:inline-block;will-change:transform}
+table{border-collapse:collapse;table-layout:fixed;line-height:1.3}td,th{padding:4px 14px;text-align:left;vertical-align:middle;border-bottom:1px solid %%C.line%%}th{background:%%C.d%%;color:#fff}
+.num td,.num th{padding:0 8px;text-align:right;white-space:nowrap}.num th:first-child{text-align:left}.num td:first-child{text-align:left}
+nav{position:fixed;right:18px;bottom:16px;display:flex;gap:8px;align-items:center;z-index:50;opacity:.25;transition:opacity .2s}nav:hover,nav:focus-within,.touch nav{opacity:.95}
+nav button{width:44px;height:44px;border:1px solid %%C.on%%;border-radius:4px;background:%%C.ink%%;color:%%C.on%%;font:20px/1 sans-serif;cursor:pointer}nav button:disabled{opacity:.45;cursor:default}
+nav output{min-width:62px;text-align:center;background:%%C.ink%%;color:%%C.on%%;border-radius:4px;padding:11px 6px;font-size:15px}
+button:focus-visible{outline:3px solid %%C.a%%;outline-offset:2px}
+.cam{position:absolute;left:50%;top:50%;transform-origin:0 0;will-change:transform}.cam>img,.cam>canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.full,.shade{position:absolute;inset:0}.shade{background:linear-gradient(%%C.d2%%33 20%,%%C.d2%%E0 52%,%%C.d2%%F0)}
+.half{position:absolute;left:50%;top:0;right:0;bottom:0;overflow:hidden}.half img{width:100%;height:100%;object-fit:cover;display:block;will-change:transform}
+.bar{position:absolute;left:0;top:0;overflow:hidden;will-change:transform,width,height}.bar img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+</style></head><body>
+<main id="view">
+%%HTML%%
+</main><div id="track"></div>
+<nav aria-label="เลื่อนสไลด์"><output id="no" aria-live="polite">1</output><button id="prev" aria-label="ก่อนหน้า">↑</button><button id="next" aria-label="ถัดไป">↓</button><button id="fs" aria-label="เต็มจอ" hidden>⛶</button></nav>
+<script>{
+const A=%%A%%,D=%%META%%,$=i=>document.getElementById(i),N=D.length,S=D.map((_,i)=>$('s'+(i+1))),B=S.map(s=>s.lastElementChild),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=x=>Math.min(1,Math.max(0,x)),io=t=>t<.5?4*t**3:1-(2-2*t)**3/2,expo=t=>t>=1?1:1-2**(-10*t),q4=t=>1-(1-t)**4;
+// timeline: 1 ms of motion = .45 px of scroll; a scene is entered (ENT ms), then plays (T ms), then rests (REST ms)
+const PX=.45,ENT=1900,LEAD=1250,REST=500,start=[];let sum=0;D.forEach((d,i)=>{start[i]=sum;sum+=(i?LEAD:0)+d.T+REST});
+const stop=D.map((d,i)=>Math.round((start[i]+(i?LEAD:0)+d.T+REST*.5)*PX));
+let K=1,VW=0,VH=0,k=1;const size=()=>{VW=document.documentElement.clientWidth;VH=innerHeight;K=Math.max(VW/1333.3,VH/750);k=Math.min(VW/1333.3,VH/750);$('track').style.height=stop[N-1]+innerHeight+'px';document.documentElement.style.setProperty('--k',Math.min(document.documentElement.clientWidth/1333.3,innerHeight/750))};
+// split headlines into letters (Latin, digits) or whole words (Thai, so vowels and tone marks stay together)
+const cut=(e,by)=>{const us=[];e.setAttribute('aria-label',e.textContent);e.querySelectorAll('.tx>span').forEach(sp=>{const x=sp.textContent,ps=by==='letters'?(x.match(/[^][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g)||[]):self.Intl?.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(x)].map(q=>q.segment):x.split(/(?<= )/);
+ sp.textContent='';for(const q of ps){const m=document.createElement('span'),u=document.createElement('span');m.className='m';u.className='u';m.setAttribute('aria-hidden','true');u.textContent=q;m.append(u);sp.append(m);us.push(u)}});return us};
+const bySlide=D.map(()=>[]);for(const a of A){const e=$(a[0]),o={e,fx:a[2],at:a[3],d:a[4],x:a[5]};if(a[2]==='words'||a[2]==='letters')o.u=cut(e,a[2]);if(a[2]==='grow')e.style.transformOrigin='50% 100%';bySlide[a[1]].push(o)}
+let mx=0,my=0,tx=0,ty=0;
+const FX={
+ fade:(o,p)=>{o.e.style.opacity=p},
+ float:(o,p)=>mv(o,p,0,28),slideL:(o,p)=>mv(o,p,-60,0),slideR:(o,p)=>mv(o,p,60,0),
+ wipeR:(o,p)=>cl(o,`0 ${100*(1-io(p))}% 0 0`,p),wipeL:(o,p)=>cl(o,`0 0 0 ${100*(1-io(p))}%`,p),wipeUp:(o,p)=>cl(o,`${100*(1-io(p))}% 0 0 0`,p),wipeDn:(o,p)=>cl(o,`0 0 ${100*(1-io(p))}% 0`,p),
+ grow:(o,p)=>{o.e.style.opacity=p>0?1:0;o.e.style.transform=`scale(${.02+.98*io(p)})`},
+ shift:(o,p)=>{o.e.style.opacity=clamp(p*8);o.e.style.transform=`translateX(${o.x*(1-io(p))}px)`},
+ behind:(o,p)=>{o.e.style.transform=`translateY(${250*(1-expo(p))}px)`},
+ bar:(o,p)=>{o.e.style.transform=`scaleY(${expo(p)})`},
+ roll:(o,p)=>{o.e.style.transform=`translateY(${-o.x[1]*o.x[0]*q4(clamp((p-.2)/.8))}px)`}};
+const mv=(o,p,x,y)=>{const t=expo(p);o.e.style.opacity=clamp(p*3);o.e.style.transform=`translate(${x*(1-t)}px,${y*(1-t)}px)`},cl=(o,s,p)=>{o.e.style.clipPath=p>=1?'none':`inset(${s})`};
+const text=(o,t)=>{const n=o.u.length,g=n>1?Math.min(o.d*.6/(n-1),90):0;o.u.forEach((u,k)=>u.style.transform=`translateY(${130*(1-expo(clamp((t-o.at-k*g)/o.d)))}%)`)};
+
+// ---- camera ----
+// a layer is a 1333 x 750 picture that always covers the window; cam() puts the point (fx,fy) in the middle at zoom z
+const MX=666.7,MY=375,lerp=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>clamp((t-a)/(b-a)),sm=t=>t*t*(3-2*t);
+const cam=(id,fx,fy,z,dp=0)=>{$(id).style.transform=`scale(${K*z}) translate(${-fx+dp*mx}px,${-fy+dp*.5*my}px)`};
+const breathe=tm=>still?0:Math.sin(tm*.00042)*.008;
+// water: rows of the lit and the dim picture, shifted sideways by a slow wave inside the polygon w.water
+const water=(i,w,dark,tm)=>{const c=$('w'+i),x=c.getContext('2d'),a=$('c'+i).querySelector('img'),b=$('d'+i),W=1000,H=563,y0=Math.min(...w.water.map(q=>q[1]))*.75;if(!a.naturalWidth||!b||!b.naturalWidth)return;const r=a.naturalWidth/1000;
+ x.clearRect(0,0,W,H);x.save();x.beginPath();w.water.forEach((q,n)=>x[n?'lineTo':'moveTo'](q[0]*.75,q[1]*.75));x.clip();
+ for(let y=Math.floor(y0);y<H;y+=3){const d=(y-y0+6)/300,s=Math.sin(y*.21/(.35+d)+tm*.0016)*(.6+5.5*d)+Math.sin(y*.09-tm*.0011)*2.2*d;for(const[p,o]of[[a,1],[b,dark]]){if(o<=0)continue;x.globalAlpha=o;x.drawImage(p,0,y*r,W*r,3*r,s-8,y,W+16,3)}}x.restore();x.globalAlpha=1};
+// one frame of a photo world: t ms since the scene began to play, F adds the flight out, tm is the clock that keeps it breathing
+const scene=(i,w,t,F,tm)=>{
+ if(w.bars){const n=w.bars.length,z0=1.12-.1*sm(seg(t,-1200,900));[...$('b'+i).children].forEach((el,j)=>{const b=w.bars[j].map(v=>v*100),g=io(seg(t,500+j*90,1500+j*90)),v=io(seg(t,1500+j*150,2500+j*150)),fl=b[1]+b[3];
+   // slice of the window -> tall column -> its true height
+   const x=lerp(VW*j/n,VW/2+(b[0]-MX)*k,g),wd=lerp(VW/n+1,b[2]*k,g),bot=lerp(VH,VH/2+(fl-MY)*k,g),ht=lerp(lerp(VH,(fl-140)*k,g),b[3]*k,v),m=el.firstChild,iw=m.naturalWidth||2000,ih=m.naturalHeight||1125,s=Math.max(VW/iw,VH/ih)*z0;
+   el.style.transform=`translate(${x}px,${bot-ht}px)`;el.style.width=wd+'px';el.style.height=ht+'px';m.style.transform=`translate(${(VW-iw*s)/2-x+6*mx}px,${(VH-ih*s)/2-(bot-ht)}px) scale(${s})`});return}
+ const[a,b]=w.ms||[-LEAD,D[i].T],p=w.front?expo(seg(t,a,b)):io(seg(t,a,b)),[x,y,z]=[0,1,2].map(j=>lerp(w.from[j],w.to[j],p));
+ if(w.front){cam('c'+i,...F(x+(still?0:Math.sin(tm*.00011)*9),y,z+breathe(tm),.35),4);cam('f'+i,...F(MX,MY,1.16-.14*p,1),10);const g=F.g,m=S[i].querySelector('.mids');if(m){m.style.opacity=1-clamp(g*1.7);[...m.children].forEach((e,j)=>e.style.marginLeft=(j%2?560:-560)*g+'px')}}
+ else cam('c'+i,...F(x,y,z+breathe(tm)),w.depth||7);
+ let o=0;if(w.dim){o=(w.dim.max||1)*sm(seg(t,...w.dim.ms));if(w.dim.rev)o=(w.dim.max||1)-o;$('d'+i).style.opacity=o}
+ if(w.water)water(i,w,o,tm);if(w.shade)$('h'+i).style.opacity=sm(seg(t,...w.shade));
+ if(w.second){const[u,v]=w.second.ms,q=io(seg(t,u,v)),e=$('x'+i),off=VW*.5*(1-q),ed=VW*(1-.5*q)-off,sl=VH*.3*(1-q);e.style.visibility=q>0?'inherit':'hidden';e.style.transform=`translateX(${off}px)`;e.style.clipPath=`polygon(${ed+sl}px 0,${VW+2}px 0,${VW+2}px ${VH}px,${ed-sl}px ${VH}px)`;e.querySelector('img').style.transform=`scale(${1.16-.12*q+breathe(tm)}) translate(${4*mx}px,0)`;e.lastChild.style.opacity=sm(seg(t,v-300,v+500))}};
+let Q=null;const o_=[];
+const draw=(ms,tm=0)=>{Q=null;
+ for(let i=0;i<N;i++){const en=i?clamp((ms-start[i])/ENT):1,nx=i<N-1?clamp((ms-start[i+1])/ENT):0,s=S[i],g=s.style,d=D[i];
+  if(en<=0||nx>=1){if(g.visibility!=='hidden')g.visibility='hidden';continue}
+  g.visibility='visible';let tf='none',cp='none',op=1,ms_='none';
+  if(en<1){const E=io(en);
+   if(d.enter==='portal'&&Q){const w=Math.min(VW*1.02,Q.w),h=Math.min(VH*1.02,Q.h),sc=Math.min(1,Math.max(Q.w/VW,Q.h/VH));tf=`translate(${Q.x}px,${Q.y}px) scale(${sc})`;const ix=Math.max(0,(VW-Q.w/sc)/2),iy=Math.max(0,(VH-Q.h/sc)/2);const f=70*(1-E)/Math.max(sc,.12)*Math.min(1,Q.w/300);ms_=E>.97?'none':`linear-gradient(90deg,#0000 ${ix}px,#000 ${ix+f}px,#000 ${VW-ix-f}px,#0000 ${VW-ix}px),linear-gradient(#0000 ${iy}px,#000 ${iy+f}px,#000 ${VH-iy-f}px,#0000 ${VH-iy}px)`;op=sm(seg(en,.12,.42))}
+   else if(d.enter==='circle')cp=`circle(${Math.hypot(VW,VH)*.62*E}px at ${VW/2+(d.q[0]-MX)*K*(1-E)}px ${VH/2+(d.q[1]-MY)*K*(1-E)}px)`;
+   else if(d.enter==='house'){const w=150*E,h=205*E;cp=`polygon(${50-w/2}% 100%,${50-w/2}% ${100-h*.6}%,50% ${100-h}%,${50+w/2}% ${100-h*.6}%,${50+w/2}% 100%)`}
+   else if(d.enter==='sheet')tf=`translateY(${104*(1-E)}%)`;
+   else if(d.enter==='page')tf=`translateX(${100*(1-E)}%)`}
+  // flying out: the opening named by the next scene grows until it fills the window
+  let F=(x,y,z)=>[x,y,z];F.g=0;let bo=1;
+  if(nx>0){const n=D[i+1],E=io(nx);bo=1-clamp(nx*5);
+   if(n.enter==='portal'){const[qx,qy,qw,qh]=n.q,cx=qx+qw/2,cy=qy+qh/2,zm=Math.max(VW/(qw*K),VH/(qh*K))*1.03;let base=null;
+    F=(x,y,z,pow=1)=>{const zz=z*(zm/z)**(E*pow),X=lerp((cx-x)*z,0,E),Y=lerp((cy-y)*z,0,E);if(pow===1&&!base){base=1;Q={x:X*K,y:Y*K,w:qw*K*zz,h:qh*K*zz}}return pow===1?[cx-X/zz,cy-Y/zz,zz]:[lerp(x,cx,E*.25),y,zz]};F.g=E;
+    if(!d.w||d.w.bars||d.w.second){ // no single camera layer: move the whole scene instead
+     const zz=zm**E,X=(cx-MX)*(1-E),Y=(cy-MY)*(1-E);Q={x:X*K,y:Y*K,w:qw*K*zz,h:qh*K*zz};tf=`translate(${(X-(cx-MX)*zz)*K}px,${(Y-(cy-MY)*zz)*K}px) scale(${zz})`;F=(x,y,z)=>[x,y,z];F.g=0}}
+   else if(n.enter==='page')tf=`translateX(${-30*E}%)`,bo=1;else{F=(x,y,z)=>[x,y,z*(1+.12*E)];F.g=0;if(n.enter==='house')bo=1}}
+  g.transform=tf;if(o_[i]!==ms_){o_[i]=ms_;g.maskImage=g.webkitMaskImage=ms_;g.maskComposite='intersect';g.webkitMaskComposite='source-in'}g.clipPath=cp;g.opacity=op;B[i].style.opacity=bo;
+  const t=ms-start[i]-(i?d.w?LEAD:250:0);for(const o of bySlide[i]){if(o.u)text(o,t);else FX[o.fx](o,clamp((t-o.at)/o.d))}
+  if(d.w)scene(i,d.w,t,F,tm);
+ }};
+const at=()=>{let n=-1;stop.forEach((x,i)=>{if(scrollY>=x-3)n=i});return n},near=()=>{let n=0;start.forEach((s,i)=>{if(scrollY/PX>=s+ENT/2)n=i});return n};
+const ui=()=>{const n=near();$('no').textContent=n+1+' / '+N;$('prev').disabled=scrollY<4;$('next').disabled=at()>=N-1};
+// the picture chases the scroll position instead of copying it, so a mouse wheel does not jerk
+let Y=0,last=0,busy=0;
+let held=0;
+const tick=t=>{busy=0;const dt=Math.min(.05,(t-last)/1000||.016),q=still?1:1-Math.exp(-(run?14:6)*dt);last=t;const d=scrollY-Y;Y=Math.abs(d)<.4?scrollY:Y+d*q;mx+=(tx-mx)*q;my+=(ty-my)*q;if(!held)draw(Y/PX,t);ui();
+ // the camera keeps breathing on photo scenes; plain tables and reduced motion rest
+ if(!document.hidden&&(Y!==scrollY||Math.abs(tx-mx)+Math.abs(ty-my)>.004||(!still&&D[near()].w)))busy=requestAnimationFrame(tick)};
+const wake=()=>{if(!busy){last=performance.now();busy=requestAnimationFrame(tick)}};
+let run=0;const halt=()=>{cancelAnimationFrame(run);run=0},jump=n=>{halt();scrollTo(0,stop[n]);Y=stop[n];wake()};
+function go(n){n=Math.max(-1,Math.min(N-1,n));const y=n<0?0:stop[n],f=scrollY;halt();if(still||y<f){scrollTo(0,y);Y=y;wake();return}
+ const ms=Math.min((y-f)/PX,9500),t0=performance.now(),step=t=>{const q=clamp((t-t0)/ms);scrollTo(0,f+(y-f)*q);wake();run=q<1?requestAnimationFrame(step):0};run=requestAnimationFrame(step)}
+// a second press while a slide is still playing finishes it at once
+const fwd=()=>{const n=at();if(run&&n<N-1)jump(n+1);else go(n+1)},back=()=>{const n=at();run?jump(Math.max(0,n)):go(n>=0&&scrollY>stop[n]+4?n:Math.max(0,n-1))};
+for(const e of['wheel','touchstart'])addEventListener(e,halt,{passive:true});
+addEventListener('touchstart',()=>document.body.classList.add('touch'),{passive:true,once:true});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(['ArrowDown','ArrowRight','PageDown'].includes(k)||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();fwd()}else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){e.preventDefault();back()}
+ else if(/^\d$/.test(k)){const n=k==='0'?9:k-1;if(n<N)jump(n)}else if(k==='Home'){e.preventDefault();jump(0)}else if(k==='End'){e.preventDefault();jump(N-1)}else if(k==='f'&&!$('fs').hidden)$('fs').click()});
+$('next').onclick=fwd;$('prev').onclick=back;
+if(document.fullscreenEnabled){$('fs').hidden=false;$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{$('fs').hidden=true})}
+addEventListener('scroll',wake,{passive:true});document.querySelectorAll('.cam img,.bar img').forEach(m=>m.addEventListener('load',wake));document.addEventListener('visibilitychange',wake);addEventListener('resize',()=>{size();wake()});
+if(!still&&matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;wake()},{passive:true});
+history.scrollRestoration='manual';size();draw(0);ui();
+addEventListener('load',()=>{const h=/^#s(\d+)$/.exec(location.hash);if(h&&D[h[1]-1])return jump(h[1]-1);wake();if(scrollY<4)setTimeout(()=>{if(scrollY<4)go(0)},500)});
+self.__deck={stop,start,PX,ENT,LEAD,D,show(ms,tm){held=1;draw(ms,tm)}};
+}</script></body></html>

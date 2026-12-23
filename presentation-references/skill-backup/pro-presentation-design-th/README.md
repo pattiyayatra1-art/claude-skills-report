@@ -1,6 +1,6 @@
 # pro-presentation-design-th — full skill backup
 
-Complete copy of the skill folder as of 14 Dec 2026 (31 files, text only, ~450 KB): `SKILL.md`, `references/`, `scripts/`, `templates/`. Includes the reference gate and the Unslop gate.
+Complete copy of the skill folder as of 23 Dec 2026 (46 files, text only, ~500 KB): `SKILL.md`, `references/`, `scripts/`, `templates/`. Includes the reference gate, the Unslop gate and the moving-camera deck template (`templates/cinematic_deck/`).
 
 The live skill lives in the synced plugin directory and may be overwritten on sync; this folder and the Notion page "pro-presentation-design-th" are backups. To restore, copy this folder's contents (except this README) back to `skills/pro-presentation-design-th/` of the plugin.
 

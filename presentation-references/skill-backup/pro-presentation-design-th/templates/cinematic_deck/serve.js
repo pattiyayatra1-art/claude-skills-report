@@ -1,0 +1,3 @@
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, 'pub'), TY = { html: 'text/html', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+module.exports = port => require('http').createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TY[f.split('.').pop()] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(port, '127.0.0.1');
+if (require.main === module) { module.exports(+process.argv[2] || 8790); console.log('http://127.0.0.1:' + (process.argv[2] || 8790)); }
