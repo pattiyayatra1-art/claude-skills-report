@@ -52,7 +52,8 @@ Exactly one result per input item, same `ref`, same order.
 - **IGNORE**: greetings, stickers, chit-chat, "รับทราบ", emojis, thanks, empty, image/file with no task context.
 - **due_at — never invent.** Use the Classroom `due_at` or the Teams `due_at` as given. For LINE text, set it only
   if the text states a date (and optional time); resolve relative words (พรุ่งนี้, วันศุกร์นี้, สัปดาห์หน้าวันจันทร์)
-  against `now` in Asia/Bangkok; Thai Buddhist years −543. No time stated → 23:59. Only a vague phrase
+  against the item's `at` (when the message was sent; `now` only if `at` is missing) in Asia/Bangkok, because a
+  run can be hours later than the message; Thai Buddhist years −543. No time stated → 23:59. Only a vague phrase
   ("เร็ว ๆ นี้", "ก่อนสอบ") → null. The `evidence` must contain the date words you used.
 - **needs_doc** = the deliverable is a written document/report/essay/reflection/form-filled document that could
   be drafted (รายงาน, เรียงความ, บันทึก, สรุป, proposal, reflection). Quizzes, online tests, uploads of photos,
