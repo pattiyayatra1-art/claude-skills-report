@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>กระด้งปู๊ด</title>
+<meta name="claude:search" content="A 3D co-op party game in Thai for one to four players on phones. Everyone clings to the rim of one giant bamboo basket and steers it with fart power down a floating canal full of rolling durians. Physics raft game in the spirit of Fart Together, with checkpoints, a timer and a culprit called out after every crash.">
+<meta name="description" content="เกมป่วนเพื่อน 1–4 คน เกาะกระด้งใบเดียวกัน ปู๊ดผิดจังหวะคนเดียว ตกน้ำทั้งลำ เปิดลิงก์แล้วเล่นได้เลย">
+<meta property="og:image" content="https://pattiyayatra1-art.github.io/claude-skills-report/kradong-poot/cover.jpg">
+<meta property="og:title" content="กระด้งปู๊ด: ปู๊ดผิดคนเดียว ตกน้ำทั้งลำ">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c4a55">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f2a63b'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23f4d08a'/%3E%3Ccircle cx='25' cy='24' r='6' fill='%23c8f000'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-screen="home">
+<main id="view">
+  <canvas id="cv" aria-label="ฉากเกมกระด้งปู๊ด"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <header id="title"><h1>กระด้งปู๊ด</h1><p>ปู๊ดผิดคนเดียว ตกน้ำทั้งลำ</p></header>
+  <div id="hud"><div id="bar"><i id="fill"></i><b id="pin"></b></div><div class="row"><span id="time">0:00</span><span id="falls">ร่วง 0</span></div></div>
+  <div id="big" role="status"></div>
+  <div id="toast" role="status"></div>
+  <div id="tools"><button id="mute" type="button" aria-pressed="false">ปิดเสียง</button><button id="quit" type="button">ออก</button></div>
+  <div id="ask" hidden><p id="askText"></p><div><button id="askYes" type="button" class="hot">ออกเลย</button><button id="askNo" type="button">เล่นต่อ</button></div></div>
+</main>
+<section id="panel">
+  <div class="scr" data-s="home">
+    <label class="f" for="name">ชื่อในเกม<input id="name" maxlength="12" autocomplete="nickname" placeholder="ใส่ชื่อเล่น"></label>
+    <div class="kinds" id="kinds" role="radiogroup" aria-label="เลือกตัวละคร"></div>
+    <div id="net">
+      <button id="make" type="button" class="hot">สร้างห้อง ชวนเพื่อนคนละเครื่อง</button>
+      <form id="join"><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="รหัสห้อง" aria-label="รหัสห้อง"><button type="submit">เข้าห้อง</button></form>
+    </div>
+    <button id="same" type="button">เล่นเครื่องนี้ 1–4 คน</button>
+    <p id="msg" role="alert"></p>
+  </div>
+  <div class="scr" data-s="setup">
+    <h2>เล่นเครื่องเดียวกัน</h2>
+    <div class="seg" id="count" role="radiogroup" aria-label="จำนวนคนเล่น"></div>
+    <label class="tick" for="bot"><input id="bot" type="checkbox"><span id="botText">เพิ่มเพื่อนบอทช่วยปู๊ด</span></label>
+    <div class="seg" id="lv1" role="radiogroup" aria-label="ระดับ"></div>
+    <button id="go1" type="button" class="hot">ลงกระด้ง</button>
+    <button class="back" type="button">กลับ</button>
+  </div>
+  <div class="scr" data-s="lobby">
+    <div id="ticket"><div id="qr"></div><div><small>รหัสห้อง</small><strong id="room"></strong><button id="copy" type="button">คัดลอกลิงก์ชวนเพื่อน</button></div></div>
+    <ul id="crew"></ul>
+    <div class="host"><div class="seg" id="lv2" role="radiogroup" aria-label="ระดับ"></div>
+      <label class="tick" for="bot2"><input id="bot2" type="checkbox"><span>เพิ่มเพื่อนบอทหนึ่งตัว</span></label>
+      <button id="go2" type="button" class="hot">ลงกระด้ง</button></div>
+    <p class="guest">รอเจ้าของห้องกดเริ่ม</p>
+    <button class="back" type="button">ออกจากห้อง</button>
+  </div>
+  <div class="scr" data-s="play" id="pads"></div>
+  <div class="scr" data-s="end">
+    <h2 id="endTitle"></h2>
+    <ul id="rank"></ul>
+    <button id="again" type="button" class="hot">เอาใหม่อีกรอบ</button>
+    <p class="guest">รอเจ้าของห้องเริ่มรอบใหม่</p>
+    <button class="back" type="button">กลับหน้าแรก</button>
+  </div>
+</section>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
