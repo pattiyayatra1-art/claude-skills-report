@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: one-button-jump
+expected_outcome: |
+  โฟลเดอร์ jump เป็นเกมปุ่มเดียว เล่นได้ทั้งเครื่องเดียวกันและคนละเครื่อง

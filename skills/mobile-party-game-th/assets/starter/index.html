@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เก็บดาว</title>
+<meta name="description" content="เกมเล่นกับเพื่อน 1–4 คนบนมือถือ เปิดลิงก์แล้วเล่นได้เลย">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-screen="home">
+<main id="view"><canvas id="cv" aria-label="ฉากเกม"></canvas>
+  <header id="title"><h1></h1><p></p></header>
+  <div id="hud"><span></span><button id="quit" type="button">เมนู</button><span></span></div>
+  <div id="big" role="status"></div><div id="toast" role="status"></div>
+  <div id="ask" hidden><p></p><div><button id="no" type="button" class="hot">เล่นต่อ</button><button id="mute" type="button">ปิดเสียง</button><button id="yes" type="button">ออกเลย</button></div></div>
+</main>
+<section id="panel">
+  <div class="scr" data-s="home">
+    <label class="f" for="name">ชื่อในเกม<input id="name" maxlength="12" autocomplete="nickname" placeholder="ใส่ชื่อเล่น"></label>
+    <div id="chars" class="seg" role="radiogroup" aria-label="ตัวละคร"></div>
+    <div id="net"><button id="make" type="button" class="hot">สร้างห้อง ชวนเพื่อนคนละเครื่อง</button>
+      <form id="join"><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="รหัสห้อง" aria-label="รหัสห้อง"><button>เข้าห้อง</button></form></div>
+    <button id="same" type="button">เล่นเครื่องเดียวกัน</button><p id="msg" role="alert"></p>
+  </div>
+  <div class="scr" data-s="setup"><h2>เล่นเครื่องเดียวกัน</h2><div id="count" class="seg" role="radiogroup" aria-label="จำนวนคน"></div><div class="lv seg" role="radiogroup" aria-label="ระดับ"></div>
+    <label class="tick"><input id="bot1" type="checkbox">เพิ่มบอทหนึ่งตัว</label><button id="go1" type="button" class="hot">เริ่ม</button><button class="back" type="button">กลับ</button></div>
+  <div class="scr" data-s="lobby"><div id="ticket"><div id="qr"></div><div><small>รหัสห้อง</small><strong id="room"></strong><button id="copy" type="button">คัดลอกลิงก์ชวนเพื่อน</button></div></div><ul id="crew"></ul>
+    <div class="host"><div class="lv seg" role="radiogroup" aria-label="ระดับ"></div><label class="tick"><input id="bot2" type="checkbox">เพิ่มบอทหนึ่งตัว</label><button id="go2" type="button" class="hot">เริ่ม</button></div>
+    <p class="guest" id="waiting">รอเจ้าของห้องกดเริ่ม</p><button class="back" type="button">ออกจากห้อง</button></div>
+  <div class="scr" data-s="play" id="pads"></div>
+  <div class="scr" data-s="end"><h2 id="endTitle"></h2><ul id="rank"></ul><button id="again" type="button" class="hot">เอาใหม่อีกรอบ</button><p class="guest">รอเจ้าของห้องเริ่มรอบใหม่</p><button class="back" type="button">กลับหน้าแรก</button></div>
+</section>
+<script type="module" src="./shell.js"></script>
+</body>
+</html>
