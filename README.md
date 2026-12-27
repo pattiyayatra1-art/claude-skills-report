@@ -123,3 +123,7 @@ skills/research-report-writer/
     digital_economy_report_tagged.txt  ตัวอย่างรายงานจริงที่ผ่านการยืนยัน
     fig_boxes_example.py               ตัวอย่างภาพแผนภาพกล่อง
 ```
+
+## เกมกระด้งปู๊ด
+
+เกมมือถือเล่นกับเพื่อน 1–4 คน อยู่ใน [`kradong-poot/`](kradong-poot/README.md) เล่นได้ที่ https://pattiyayatra1-art.github.io/claude-skills-report/kradong-poot/
