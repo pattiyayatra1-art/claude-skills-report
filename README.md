@@ -133,4 +133,4 @@ skills/mobile-party-game-th/
 
 ## เกมกระด้งปู๊ด
 
-เกมมือถือเล่นกับเพื่อน 1–4 คน อยู่ใน [`kradong-poot/`](kradong-poot/README.md) เล่นได้ที่ https://pattiyayatra1-art.github.io/claude-skills-report/kradong-poot/
+เกมเล่นกับเพื่อน 1–4 คน ทั้งมือถือและคอม อยู่ใน [`kradong-poot/`](kradong-poot/README.md) เล่นได้ที่ https://pattiyayatra1-art.github.io/claude-skills-report/kradong-poot/
