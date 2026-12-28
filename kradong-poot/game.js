@@ -34,7 +34,7 @@ function fart(i, on) {
 }
 const hush = () => farts.forEach((f, i) => f && fart(i, false));
 const showMute = () => { $('mute').textContent = muted ? 'เปิดเสียง' : 'ปิดเสียง'; $('mute').setAttribute('aria-pressed', muted); };
-$('mute').onclick = () => { muted = !muted; store.set('mute', muted); if (muted) hush(); showMute(); }; showMute();
+$('mute').onclick = () => { $('mute').blur(); muted = !muted; store.set('mute', muted); if (muted) hush(); showMute(); }; showMute();
 
 /* ---------- หน้าจอ ---------- */
 function screen(s) { document.body.dataset.screen = s; document.body.classList.toggle('isguest', role === 'guest'); $('ask').hidden = true; fit(); }
@@ -83,34 +83,54 @@ const goMsg = i => ({ t: 'go', easy: sim.easy, you: i, crew: crew.map(p => ({ na
 
 /* ---------- ปุ่มควบคุม ---------- */
 const ARC = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${d > 0 ? '' : 'transform="scale(-1,1)"'}><path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 6v6h6"/></svg>`;
-let padEls = [];
-function hold(b, on, off) { let id = null; b.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch { /* บางเบราว์เซอร์ */ } on(e); }); const end = e => { if (e.pointerId !== id) return; id = null; off(e); }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, end)); b.addEventListener('contextmenu', e => e.preventDefault()); return () => id; }
+let padEls = [], mouse = null, aimBy = 'mouse';
+// คอม: เครื่องละคนใช้ WASD/ลูกศร/เมาส์ กับ Space ส่วนเครื่องเดียวหลายคนแบ่งคนละสามปุ่ม [เดินทวนเข็ม, ปู๊ด, เดินตามเข็ม] ใช้ตำแหน่งปุ่ม จึงไม่ขึ้นกับภาษาแป้นพิมพ์
+const SETS = [['KeyA', 'KeyS', 'KeyD'], ['ArrowLeft', 'ArrowDown', 'ArrowRight'], ['KeyJ', 'KeyK', 'KeyL'], ['KeyV', 'KeyB', 'KeyN']], CAP = { ArrowLeft: '←', ArrowDown: '↓', ArrowRight: '→' };
+const kbd = c => el('kbd', { textContent: CAP[c] || c.replace('Key', '') }), isPC = () => document.body.classList.contains('pc');
+if (matchMedia('(hover:hover) and (pointer:fine)').matches) document.body.classList.add('pc');
+function hold(b, on, off) { let id = null; b.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch { /* บางเบราว์เซอร์ */ } on(e); }); const end = e => { if (e.pointerId !== id) return; id = null; off(e); }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, end)); b.addEventListener('contextmenu', e => e.preventDefault()); return () => id; }
 function pads() {
   const mine = crew.map((p, i) => ({ p, i })).filter(({ p }) => role === 'local' ? !p.bot : p.me), shared = mine.length > 1, box = $('pads');
   box.classList.toggle('shared', shared); box.style.setProperty('--cols', shared ? 2 : 1); box.style.setProperty('--n', mine.length);
-  padEls = mine.map(({ p, i }) => {
+  padEls = mine.map(({ p, i }, n) => {
     const c = ctl[i], pad = el('div', { className: 'pad' }), col = KINDS[p.kind].c, poot = el('button', { type: 'button', className: 'poot' }, el('span', { textContent: 'ปู๊ด' })); pad.style.setProperty('--c', col);
     poot.setAttribute('aria-label', 'ปู๊ด ' + p.name); hold(poot, () => { c.f = 1; navigator.vibrate?.(12); }, () => c.f = 0);
     if (shared) {
       const [l, r] = [-1, 1].map(d => { const b = el('button', { type: 'button', className: 'turn', innerHTML: ARC(-d) }); b.setAttribute('aria-label', (d < 0 ? 'เดินทวนเข็ม ' : 'เดินตามเข็ม ') + p.name); hold(b, () => { c.d = d; b.classList.add('on'); }, () => { if (c.d === d) c.d = 0; b.classList.remove('on'); }); return b; });
-      pad.append(l, poot, r); return { i, poot, pad };
+      [l, poot, r].forEach((b, k) => b.append(kbd(SETS[n][k]))); pad.append(l, poot, r); return { i, poot, pad, l, r, set: SETS[n] };
     }
-    const dial = el('div', { className: 'dial' }); dial.setAttribute('role', 'application'); dial.setAttribute('aria-label', 'ลากเลือกตำแหน่งเกาะขอบกระด้ง ใช้ปุ่มลูกศรก็ได้');
+    const dial = el('div', { className: 'dial' }); dial.setAttribute('role', 'application'); dial.setAttribute('aria-label', 'ลากเลือกตำแหน่งเกาะขอบกระด้ง ใช้ปุ่มลูกศร WASD หรือเมาส์ก็ได้');
     const dots = crew.map((q, j) => { const d = el('i', { className: j === i ? 'me' : '' }); d.style.setProperty('--c', KINDS[q.kind].c); dial.append(d); return d; });
     const aim = e => { const b = dial.getBoundingClientRect(), x = e.clientX - b.x - b.width / 2, y = e.clientY - b.y - b.height / 2; if (Math.hypot(x, y) > b.width * .1) c.scr = Math.atan2(y, x); };
     const held = hold(dial, aim, () => c.scr = null); dial.addEventListener('pointermove', e => { if (e.pointerId === held()) aim(e); });
-    pad.append(dial, poot); return { i, poot, pad, dial, dots };
+    dial.append(kbd('WASD')); poot.append(kbd('Space')); pad.append(dial, poot); return { i, poot, pad, dial, dots };
   });
   box.replaceChildren(...padEls.map(p => p.pad));
 }
 const keys = new Set();
-addEventListener('keydown', e => { if (document.body.dataset.screen !== 'play') return; keys.add(e.code); if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Space' && !e.repeat && padEls[0]) ctl[padEls[0].i].f = 1; });
-addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Space' && padEls[0]) ctl[padEls[0].i].f = 0; });
-addEventListener('blur', () => { keys.clear(); ctl.forEach(c => { c.f = 0; c.d = 0; c.scr = null; }); });
+const GAMEKEY = /^(Arrow(Left|Right|Up|Down)|Space|Key[WASDJKLVBN])$/, has = (...k) => k.some(c => keys.has(c)) ? 1 : 0;
+function pressed(code) {                           // เปลี่ยนคีย์บอร์ดเป็นปุ่มของแต่ละคน
+  if (!GAMEKEY.test(code)) return; const p = padEls[0]; if (!p) return;
+  if (p.dial) { if (code === 'Space') ctl[p.i].f = has('Space'); else aimBy = 'key'; return; }
+  const q = padEls.find(q => q.set.includes(code)); if (!q) return; const c = ctl[q.i], [l, f, r] = q.set.map(k => has(k)); c.d = r - l; c.f = f; q.l.classList.toggle('on', c.d < 0); q.r.classList.toggle('on', c.d > 0);
+}
+const letGo = () => { keys.clear(); mouse = null; ctl.forEach(c => { c.f = 0; c.d = 0; c.scr = null; }); all('.turn.on').forEach(b => b.classList.remove('on')); };
+addEventListener('keydown', e => {
+  if (document.body.dataset.screen !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Escape' && !e.repeat) { e.preventDefault(); $('ask').hidden ? $('quit').click() : $('askNo').click(); return; }
+  if (!$('ask').hidden) return;
+  if (e.code === 'KeyM' && !e.repeat) $('mute').click();
+  if (!GAMEKEY.test(e.code)) return; e.preventDefault(); document.body.classList.add('pc'); if (!e.repeat) { keys.add(e.code); pressed(e.code); }
+});
+addEventListener('keyup', e => { if (!keys.delete(e.code)) return; e.preventDefault(); pressed(e.code); });
+addEventListener('blur', letGo);
+// เมาส์: ชี้รอบกระด้งเพื่อเลือกที่เกาะ กดซ้ายค้างเพื่อปู๊ด
+$('cv').addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !padEls[0]?.dial) return; const b = $('cv').getBoundingClientRect(); mouse = { x: e.clientX - b.x, y: e.clientY - b.y }; aimBy = 'mouse'; });
+hold($('cv'), e => { if (e.pointerType === 'mouse' && padEls[0]?.dial) ctl[padEls[0].i].f = 1; }, () => { if (padEls[0]?.dial) ctl[padEls[0].i].f = has('Space'); });
 function readPads() {
-  const p = padEls[0]; if (!p?.dial || !view.dir) return; const c = ctl[p.i], kx = keys.has('ArrowRight') - keys.has('ArrowLeft'), ky = keys.has('ArrowDown') - keys.has('ArrowUp');
+  const p = padEls[0]; if (!p?.dial || !view.dir) return; const c = ctl[p.i], kx = has('ArrowRight', 'KeyD') - has('ArrowLeft', 'KeyA'), ky = has('ArrowDown', 'KeyS') - has('ArrowUp', 'KeyW');
   const s = kx || ky ? Math.atan2(ky, kx) : c.scr, { fx, fz } = view.dir;
-  if (s === null || s === undefined) { c.a = null; return; }
+  if (s === null || s === undefined) { c.a = mouse && aimBy === 'mouse' ? view.angleAt(mouse.x, mouse.y) : null; return; }
   const dx = Math.cos(s), up = -Math.sin(s); c.a = Math.atan2(fz * up + fx * dx, fx * up - fz * dx);
 }
 function paintPads(an) {
@@ -153,6 +173,7 @@ async function make() {
   $('msg').textContent = ''; $('make').disabled = true; $('make').textContent = 'กำลังเปิดห้อง…';
   host = new Host({
     msg(id, m) {
+      if (host !== h) return;                      // ปิดห้องไปแล้ว ข้อความที่มาช้าไม่ต้องสนใจ
       const i = crew.findIndex(p => p.pid === id);
       if (m.t === 'hi') {
         if (!room.some(p => p.pid === id)) { if (room.length >= 4) { host.to(id, { t: 'full' }); return; } seat({ pid: id, name: clean(m.name, 'เพื่อน ' + room.length), kind: Math.abs(m.kind | 0) % 4 }); toast(room.at(-1).name + ' มาแล้ว'); }
@@ -161,6 +182,7 @@ async function make() {
       } else if (m.t === 'i' && host.playing && i >= 0) ctl[i] = { a: m.a, d: 0, f: m.f ? 1 : 0 };
     },
     leave(id) {
+      if (host !== h) return;
       const p = room.find(q => q.pid === id), i = crew.findIndex(q => q.pid === id); if (!p) return;
       if (host.playing && i >= 0) { sim.an[i].bot = true; ctl[i] = { a: null, d: 0, f: 0 }; toast(p.name + ' หลุด บอทปู๊ดแทน'); } else toast(p.name + ' ออกไปแล้ว');
       room = room.filter(q => q !== p); tellRoom();
@@ -195,13 +217,20 @@ function leave() { host?.close(); guest?.close(); host = guest = null; room = []
 $('make').onclick = make; $('same').onclick = () => { role = 'local'; screen('setup'); role = 'demo'; };
 $('join').onsubmit = e => { e.preventDefault(); const c = cleanCode($('code').value); if (c.length < 5) { $('msg').className = ''; $('msg').textContent = 'รหัสห้องมี 5 ตัว ดูได้จากเครื่องเจ้าของห้อง'; return; } join(c); };
 $('go1').onclick = local; $('go2').onclick = hostStart; $('again').onclick = () => role === 'host' ? hostStart() : local(); all('.back').forEach(b => b.onclick = leave);
-$('quit').onclick = () => { $('askText').textContent = role === 'host' ? 'ออกแล้วห้องจะปิด เพื่อนจะหลุดด้วย' : 'ออกจากเกมนี้ไหม'; $('ask').hidden = false; }; $('askYes').onclick = leave; $('askNo').onclick = () => $('ask').hidden = true;
+$('quit').onclick = () => { $('askText').textContent = role === 'host' ? 'ออกแล้วห้องจะปิด เพื่อนจะหลุดด้วย' : 'ออกจากเกมนี้ไหม'; $('ask').hidden = false; letGo(); if (isPC()) $('askNo').focus(); }; $('askYes').onclick = leave; $('askNo').onclick = () => { $('ask').hidden = true; document.activeElement?.blur(); };
+if (document.fullscreenEnabled && isPC()) { $('full').hidden = false; $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); $('full').blur(); }; document.addEventListener('fullscreenchange', () => $('full').textContent = document.fullscreenElement ? 'ย่อจอ' : 'เต็มจอ'); }
 $('copy').onclick = async () => { const u = link($('room').textContent); try { await navigator.clipboard.writeText(u); toast('คัดลอกลิงก์แล้ว ส่งในแชตได้เลย'); } catch { toast(u); } };
 
 /* ---------- ลูปหลัก ---------- */
 let prev = performance.now(), acc = 0, evq = [], ended = false;
-function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.1, (now - prev) / 1000); prev = now; const scr = document.body.dataset.screen; let s;
+function frame(now) { requestAnimationFrame(frame); if (!document.hidden) loop(now); }
+// เจ้าของห้องสลับแท็บบนคอม เบราว์เซอร์จะหยุดวาดภาพ ใช้ตัวจับเวลาใน worker เดินเกมต่อให้เพื่อน (มือถืออาจพักทั้งหน้าอยู่ดี)
+let ticker; document.addEventListener('visibilitychange', () => {
+  hush(); if (!document.hidden) { ticker?.terminate(); ticker = null; prev = performance.now(); return; }
+  if (role === 'host' && host?.playing && !ticker) try { ticker = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)']))); ticker.onmessage = () => document.hidden && loop(performance.now()); } catch { /* ไม่รองรับก็หยุดรอแบบเดิม */ }
+});
+function loop(now) {
+  const dt = Math.min(.1, (now - prev) / 1000); prev = now; const scr = document.body.dataset.screen; let s;
   if (role === 'guest' && !show && snaps.length) {
     const nw = snaps.at(-1)[0], want = nw - .09; gt += dt; if (Math.abs(want - gt) > .4) gt = want; else gt += (want - gt) * .08; gt = Math.min(gt, nw + .1);
     let b = snaps.findIndex(p => p[0] >= gt); if (b < 0) b = snaps.length - 1; const B = snaps[b], A = snaps[Math.max(0, b - 1)], u = B[0] > A[0] ? Math.max(0, Math.min(1, (gt - A[0]) / (B[0] - A[0]))) : 1, mix = (x, y) => x + (y - x) * u, jump = Math.hypot(B[3] - A[3], B[4] - A[4]) > 4;
@@ -219,11 +248,12 @@ function frame(now) {
     s = { t: sim.t, clock: sim.clock, phase: sim.phase, x: sim.x + sim.vx * (sim.phase === 'run' ? acc : 0), z: sim.z + sim.vz * (sim.phase === 'run' ? acc : 0), idx: sim.idx, cp: sim.cp, falls: sim.falls, wait: sim.wait, an: sim.an };
   }
   if (!s || s.an.length !== crew.length) return;
+  if (document.hidden) return;
   view.draw(s, dt, scr !== 'play');
   if (scr !== 'play') return;
   s.an.forEach((a, i) => fart(i, a.on && s.phase === 'run')); paintPads(s.an);
   const pc = Math.min(100, track[s.idx].s / track[FINISH].s * 100) + '%'; $('fill').style.width = $('pin').style.left = pc; const c = clock(s.clock), f = 'ร่วง ' + s.falls; if ($('time').textContent !== c) $('time').textContent = c; if ($('falls').textContent !== f) $('falls').textContent = f;
-  if (s.phase === 'count') { const n = String(Math.max(1, Math.ceil(s.wait))); if ($('big').firstChild?.textContent !== n) { big(n, padEls[0]?.dial ? 'ลากวงซ้ายย้ายที่เกาะ แล้วกดปู๊ดค้าง กระด้งจะพุ่งไปฝั่งตรงข้ามก้น' : 'ปุ่มลูกศรเดินรอบขอบ กดปู๊ดค้าง กระด้งจะพุ่งไปฝั่งตรงข้ามก้น'); tone(440, 430, .1, 'square', .06); } }
+  if (s.phase === 'count') { const n = String(Math.max(1, Math.ceil(s.wait))); if ($('big').firstChild?.textContent !== n) { big(n, isPC() ? padEls[0]?.dial ? 'ชี้เมาส์หรือกด WASD เลือกที่เกาะ กดเมาส์ค้างหรือ Space เพื่อปู๊ด กระด้งจะพุ่งไปฝั่งตรงข้ามก้น' : 'ปุ่มซ้ายขวาเดินรอบขอบ ปุ่มกลางปู๊ด ดูปุ่มของแต่ละคนด้านล่าง' : padEls[0]?.dial ? 'ลากวงซ้ายย้ายที่เกาะ แล้วกดปู๊ดค้าง กระด้งจะพุ่งไปฝั่งตรงข้ามก้น' : 'ปุ่มลูกศรเดินรอบขอบ กดปู๊ดค้าง กระด้งจะพุ่งไปฝั่งตรงข้ามก้น'); tone(440, 430, .1, 'square', .06); } }
 }
 demo(); screen('home'); requestAnimationFrame(frame);
 document.fonts?.load('700 54px Mitr', 'จุดเซฟ').then(() => view.buildLevel(view.easy));

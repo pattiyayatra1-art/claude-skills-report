@@ -211,6 +211,10 @@ export class View {
     this.arms = poles.map(o => { const m = new T.Mesh(new T.CylinderGeometry(.13, .13, o.len * 2, 8).rotateZ(Math.PI / 2), wood); m.position.set(o.x, o.y + .55, o.z); L.add(m); part(L, cyl, wood2, [o.x, o.y + .2, o.z], [.42, 1.3, .42], 0, 0); return [m, o]; });
   }
 
+  angleAt(px, py) {                                // มุมบนขอบกระด้งที่เมาส์ชี้อยู่ ลากเส้นจากกล้องไปตัดระนาบกระด้ง
+    const p = new T.Vector3(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(this.cam).sub(this.cam.position), o = this.cam.position, y = this.raft.position.y;
+    const k = p.y < -.001 ? (y - o.y) / p.y : 200, x = o.x + p.x * k - this.raft.position.x, z = o.z + p.z * k - this.raft.position.z; return Math.hypot(x, z) < .4 ? null : Math.atan2(z, x);
+  }
   resize(w, h) { this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; }
 
   // s: {x, z, idx, t, phase, an:[{a,on,lock}]}
