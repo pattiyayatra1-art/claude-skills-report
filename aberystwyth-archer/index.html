@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>นักธนูอเบอริสต์วิธ 1407</title>
+<meta name="claude:search" content="A first-person 3D archery game in Thai: defend a Welsh stone castle wall with a longbow during the 1407 siege of Aberystwyth. The player draws and looses arrows, pushes siege ladders, hides behind merlons and blows up bombards over six waves, then an endless mode. Realistic slate walls, smoky battlefield, works with mouse or touch. Castle defence, bow shooter, medieval siege game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charmonman:wght@700&family=Trirong:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="load">
+<div id="view"></div>
+<div id="vig"></div><div id="hurt"></div>
+
+<div id="hud">
+  <div class="tl">
+    <div class="m" id="hp"><span>พลังชีวิต</span><b id="hpn">100</b><i></i></div>
+    <div class="m" id="cas"><span>กำแพงปราสาท</span><b id="can">100</b><i></i></div>
+  </div>
+  <div class="tc"><span id="wv"></span><b id="wn"></b><span id="left"></span></div>
+  <div class="tr"><b id="pts">0</b><button data-act="pause" aria-label="หยุดเกม">หยุด</button><div id="feed" aria-live="polite"></div></div>
+  <div id="cross"><i></i><u></u><em id="r0">40 ม.</em><em id="r1">60 ม.</em><em id="r2">85 ม.</em></div><div id="mark"></div>
+  <div id="card"><b></b><span></span></div>
+  <div id="say" role="status"></div>
+  <div id="hot"><kbd>E</kbd><span id="hotT"></span></div>
+  <div id="quiver"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 44 16" stroke="#d9b98a" stroke-width="3"/><path d="M40 10 54 6 50 20Z" fill="#c9ced4"/><path d="M6 46v10h10l9-9H15V37Z" fill="#e8e2d2"/></svg><b id="arr">24</b></div>
+  <div id="stick"><i id="knob"></i></div>
+  <div class="pad"><button id="shove">ผลัก</button><button id="duck" aria-pressed="false">ย่อ</button><button id="fire">ง้างธนู</button></div>
+</div>
+
+<section id="load" class="scr"><h1>นักธนูอเบอริสต์วิธ</h1><p id="ld">เตรียมสนามรบ</p><div id="bar"><i></i></div></section>
+
+<section id="menu" class="scr">
+  <div class="in">
+    <h1>นักธนูอเบอริสต์วิธ</h1>
+    <p class="lead">เวลส์ ปี 1407 เจ้าชายเฮนรียกทัพและปืนใหญ่มาล้อมปราสาทของโอเวน กลินดูร์ คุณคือนักธนูคนหนึ่งบนกำแพง ยันไว้จนกว่าโอเวนจะมาถึง</p>
+    <div class="row"><button class="go" data-act="play">ขึ้นกำแพง</button><button id="cont" hidden></button><span id="best"></span></div>
+    <ul class="keys mouse"><li><kbd>คลิกค้าง</kbd> ง้าง แล้วปล่อยเพื่อยิง</li><li><kbd>W A S D</kbd> เดิน</li><li><kbd>Shift</kbd> ย่อหลบ</li><li><kbd>E</kbd> ผลักบันไดหรือข้าศึก</li></ul>
+    <ul class="keys finger"><li>ลากฝั่งซ้ายเพื่อเดิน ฝั่งขวาเพื่อเล็ง</li><li>กดปุ่มง้างธนูค้าง ลากเล็ง แล้วปล่อย</li></ul>
+    <p class="note">ลูกธนูเติมได้ที่ตะกร้าหวายสองใบบนกำแพง เดินเข้าช่องระหว่างใบเสมาเพื่อชะโงกยิงลงด้านล่าง</p>
+  </div>
+</section>
+
+<section id="pause" class="scr"><div class="in"><h2>พักรบ</h2><div class="row"><button class="go" data-act="resume">กลับไปสู้</button><button data-act="restart">เริ่มใหม่ทั้งหมด</button><button class="snd" data-act="sound">ปิดเสียง</button></div></div></section>
+
+<section id="over" class="scr"><div class="in"><h2 id="oh"></h2><p class="lead" id="op"></p><dl id="res"></dl><div class="row"><button class="go" id="again" data-act="retry"></button><button data-act="restart">เริ่มใหม่ตั้งแต่ระลอกแรก</button></div></div></section>
+
+<script type="module">
+const fail = s => { document.getElementById('ld').textContent = s; };
+try { window.THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); } catch { fail('โหลดระบบภาพ 3 มิติไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); throw 0; }
+// The game files use THREE as soon as they run, so they load after it, in order.
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
+try { for (const f of ['textures', 'world', 'bow', 'army', 'fx', 'game']) await load(f + '.js'); await G.boot(); } catch (e) { console.error(e); fail('อุปกรณ์นี้เปิดภาพ 3 มิติไม่ได้ ลองเบราว์เซอร์อื่น หรือเปิด WebGL'); }
+</script>
+</body>
+</html>
