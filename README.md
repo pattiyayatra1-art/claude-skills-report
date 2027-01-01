@@ -127,3 +127,7 @@ skills/research-report-writer/
 ## เกมกระด้งปู๊ด
 
 เกมมือถือเล่นกับเพื่อน 1–4 คน อยู่ใน [`kradong-poot/`](kradong-poot/README.md) เล่นได้ที่ https://pattiyayatra1-art.github.io/claude-skills-report/kradong-poot/
+
+## agent ส่วนตัว
+
+agent ที่คุยกับ agent ของคนอื่นแทนคุณ สร้างจาก memory ของ Claude อยู่ใน [`my-agent/`](my-agent/README.md)
