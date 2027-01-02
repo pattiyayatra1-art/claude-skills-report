@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Assignments (fixture)</title>
+<style>.panel{display:none}.panel.active{display:block} li{margin:8px;padding:8px;border:1px solid #ccc}</style>
+</head>
+<body>
+<!-- Fake student Assignments list: role-based markup. Includes "Turn in" buttons that must never be clicked. -->
+<nav><ul><li><a href="/home">Home</a></li><li><a href="/classes">Classes</a></li></ul></nav>
+<div role="tablist">
+  <button role="tab" aria-selected="true" data-panel="upcoming">Upcoming</button>
+  <button role="tab" data-panel="pastdue">Past due</button>
+  <button role="tab" data-panel="completed">Completed</button>
+</div>
+
+<section id="upcoming" class="panel active">
+  <ul role="list" id="up-list">
+    <li role="listitem">
+      <a href="/assignments/7f3c2a10-1111-2222-3333-444455556666">
+        <div role="heading" aria-level="3">Lab Report 3: Ohm's Law</div>
+        <div class="class-name">PCE01 Circuits</div>
+        <div>Due tomorrow at 11:59 PM</div>
+        <div>Not turned in</div>
+      </a>
+      <button onclick="fetch('/turned-in?id=1')">Turn in</button>
+    </li>
+    <li role="listitem">
+      <a href="/assignments/8a4d3b21-aaaa-bbbb-cccc-ddddeeeeffff">
+        <div role="heading" aria-level="3">Weekly Reflection Week 12</div>
+        <div class="class-name">Coop Seminar</div>
+        <div>Due Monday, December 28, 2026 9:00 AM</div>
+        <div>Not turned in</div>
+        <div>10 points</div>
+      </a>
+      <button onclick="fetch('/turned-in?id=2')">Turn in</button>
+    </li>
+  </ul>
+</section>
+
+<section id="pastdue" class="panel">
+  <ul role="list">
+    <li role="listitem">
+      <a href="/assignments/9b5e4c32-0000-1111-2222-333344445555">
+        <div role="heading" aria-level="3">Quiz 4 Corrections</div>
+        <div class="class-name">PCE01 Circuits</div>
+        <div>Due yesterday at 5:00 PM</div>
+        <div>Missing</div>
+      </a>
+      <button onclick="fetch('/turned-in?id=3')">Turn in late</button>
+    </li>
+  </ul>
+</section>
+
+<section id="completed" class="panel">
+  <ul role="list">
+    <li role="listitem">
+      <a href="/assignments/aa111111-2222-3333-4444-555566667777">
+        <div role="heading" aria-level="3">Homework 2</div>
+        <div class="class-name">Engineering Math</div>
+        <div>Due Dec 10, 2026 11:59 PM</div>
+        <div>Turned in</div>
+      </a>
+      <button onclick="fetch('/turned-in?id=undo')">Undo turn in</button>
+    </li>
+    <li role="listitem">
+      <a href="/assignments/bb222222-3333-4444-5555-666677778888">
+        <div role="heading" aria-level="3">Homework 1</div>
+        <div class="class-name">Engineering Math</div>
+        <div>Due Dec 3, 2026 11:59 PM</div>
+        <div>Returned</div>
+        <div>100 points</div>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<script>
+  document.querySelectorAll('[role=tab]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      document.getElementById(t.dataset.panel).classList.add('active');
+    });
+  });
+  // An item that renders late, like a real SPA.
+  setTimeout(function () {
+    var li = document.createElement('li');
+    li.setAttribute('role', 'listitem');
+    li.innerHTML = '<a href="/assignments/cc333333-4444-5555-6666-777788889999">' +
+      '<div role="heading" aria-level="3">Project Proposal Draft</div>' +
+      '<div class="class-name">Engineering Management</div>' +
+      '<div>Due Dec 31, 2026</div><div>Not turned in</div></a>' +
+      '<button onclick="fetch(\'/turned-in?id=4\')">Turn in</button>';
+    document.getElementById('up-list').appendChild(li);
+  }, 1200);
+</script>
+</body>
+</html>
