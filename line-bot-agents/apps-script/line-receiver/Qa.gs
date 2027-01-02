@@ -61,15 +61,15 @@ function qaMaybeFire_() {
   try {
     var r = qaFire_('owner_question');
     if (r.ok) {
-      logRow('INFO', 'qa', 'Claude Q&A session started');
+      logRow_('INFO', 'qa', 'Claude Q&A session started');
       return 'fired';
     }
     cache.remove('qa:fired');
-    logRow('WARN', 'qa', 'fire failed: HTTP ' + r.code + (r.code === 401 ? ' (token wrong or regenerated)' : ''));
+    logRow_('WARN', 'qa', 'fire failed: HTTP ' + r.code + (r.code === 401 ? ' (token wrong or regenerated)' : ''));
     return 'failed';
   } catch (err) {
     cache.remove('qa:fired');
-    logRow('WARN', 'qa', 'fire failed: ' + truncate_(redact_(errMsg_(err)), 200));
+    logRow_('WARN', 'qa', 'fire failed: ' + truncate_(redact_(errMsg_(err)), 200));
     return 'failed';
   }
 }
@@ -155,7 +155,7 @@ function revokeExpiredShares_() {
       DriveApp.getFileById(id).setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
       revoked++;
     } catch (e) {
-      logRow('WARN', 'cleanup', 'could not make a shared image private again: ' + truncate_(errMsg_(e), 150));
+      logRow_('WARN', 'cleanup', 'could not make a shared image private again: ' + truncate_(errMsg_(e), 150));
       return; // keep it, retry tomorrow
     }
     delete shares[id];

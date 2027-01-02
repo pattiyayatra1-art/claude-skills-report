@@ -31,15 +31,15 @@ function docMaybeFire_() {
   try {
     var r = docFire_('owner_approved');
     if (r.ok) {
-      logRow('INFO', 'doc', 'Claude document session started');
+      logRow_('INFO', 'doc', 'Claude document session started');
       return 'fired';
     }
     cache.remove('doc:fired');
-    logRow('WARN', 'doc', 'fire failed: HTTP ' + r.code + (r.code === 401 ? ' (token wrong or regenerated)' : ''));
+    logRow_('WARN', 'doc', 'fire failed: HTTP ' + r.code + (r.code === 401 ? ' (token wrong or regenerated)' : ''));
     return 'failed';
   } catch (err) {
     cache.remove('doc:fired');
-    logRow('WARN', 'doc', 'fire failed: ' + truncate_(redact_(errMsg_(err)), 200));
+    logRow_('WARN', 'doc', 'fire failed: ' + truncate_(redact_(errMsg_(err)), 200));
     return 'failed';
   }
 }

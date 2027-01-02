@@ -20,7 +20,12 @@ var HEADERS = {
   outbox: ['out_id', 'created_at', 'kind', 'payload', 'status', 'sent_at', 'error'],
   decisions: ['decision_id', 'task_key', 'action', 'at', 'status'],
   config: ['key', 'value'],
-  log: ['at', 'level', 'component', 'message']
+  log: ['at', 'level', 'component', 'message'],
+  // my-agent (Agent.gs)
+  agent_rooms: ['room_id', 'token', 'created_at', 'updated_at', 'status', 'turn', 'rev', 'data'],
+  agent_msgs: ['at', 'room_id', 'who', 'data'],
+  agent_items: ['item_id', 'room_id', 'created_at', 'kind', 'status', 'data'],
+  agent_facts: ['fact_id', 'share', 'data']
 };
 
 // Columns stored as plain text so Sheets never turns ids/timestamps into numbers or dates (1-based).
@@ -30,7 +35,11 @@ var TEXT_COLUMNS = {
   outbox: [1, 2, 3, 4, 5, 6, 7],
   decisions: [1, 2, 3, 4, 5],
   config: [1, 2],
-  log: [1, 2, 3, 4]
+  log: [1, 2, 3, 4],
+  agent_rooms: [1, 2, 3, 4, 5, 6, 7, 8],
+  agent_msgs: [1, 2, 3, 4],
+  agent_items: [1, 2, 3, 4, 5, 6],
+  agent_facts: [1, 2, 3]
 };
 
 var CONFIG_DEFAULTS = [
@@ -39,7 +48,9 @@ var CONFIG_DEFAULTS = [
   ['teams_session', 'none'],
   ['last_claude_run', ''],
   ['teams_state_file_id', ''],
-  ['public_image_days', '7']
+  ['public_image_days', '7'],
+  ['agent_owner_name', ''],
+  ['agent_name', '']
 ];
 
 var ACTION_LABELS = { approve: 'อนุญาตให้ทำ', decline: 'ไม่ทำ', later: 'ไว้ทีหลัง' };
@@ -215,7 +226,7 @@ function retentionDays_() {
 
 /* ------------------------------------------------------------------- log */
 
-function logRow(level, component, message) {
+function logRow_(level, component, message) {
   var msg = truncate_(redact_(message), 1000);
   try {
     Logger.log('[' + level + '] ' + component + ': ' + msg);
@@ -245,7 +256,7 @@ function setup() {
       } else {
         var head = sh.getRange(1, 1, 1, HEADERS[name].length).getValues()[0];
         if (head.join('|') !== HEADERS[name].join('|')) {
-          logRow('WARN', 'setup', 'Header of tab "' + name + '" differs from SCHEMA.md: ' + head.join(','));
+          logRow_('WARN', 'setup', 'Header of tab "' + name + '" differs from SCHEMA.md: ' + head.join(','));
         }
       }
       (TEXT_COLUMNS[name] || []).forEach(function (col) {
@@ -306,11 +317,11 @@ function setup() {
     ];
     // The full hint (webhook key, owner code) goes only to the editor's Execution log, never to the Sheet.
     steps.forEach(function (s) { Logger.log(s); });
-    logRow('INFO', 'setup', 'Setup done. Webhook URL and /owner code are in the Apps Script Execution log ' +
+    logRow_('INFO', 'setup', 'Setup done. Webhook URL and /owner code are in the Apps Script Execution log ' +
       '(run showSetupInfo to see them again). LINE token ' +
       (p.getProperty('LINE_CHANNEL_ACCESS_TOKEN') ? 'present' : 'MISSING') + '.');
   } catch (err) {
-    logRow('ERROR', 'setup', errMsg_(err));
+    logRow_('ERROR', 'setup', errMsg_(err));
     throw err;
   }
 }
@@ -362,7 +373,7 @@ function reply_(replyToken, text, extra) {
     messages: messages
   });
   if (res.getResponseCode() !== 200) {
-    logRow('WARN', 'reply', 'HTTP ' + res.getResponseCode() + ' ' + truncate_(res.getContentText(), 300));
+    logRow_('WARN', 'reply', 'HTTP ' + res.getResponseCode() + ' ' + truncate_(res.getContentText(), 300));
   }
 }
 
@@ -502,9 +513,24 @@ function handleEvent_(ev, ctx, out) {
 
   if (ev.type === 'postback') {
     if (!isOwner) return; // postbacks from others are ignored
+    if (/^agx=/.test(String((ev.postback && ev.postback.data) || ''))) { // Agent.gs
+      var arow = baseRow_(ev, ctx);
+      arow.msg_type = 'postback';
+      arow.text = truncate_(ev.postback.data, 300);
+      arow.is_owner_dm = true;
+      arow.status = 'done';
+      arow.processed_at = ctx.now;
+      arow.note = 'agent';
+      out.rows.push(rowArray_(arow));
+      out.actions.push(function () {
+        var ar = agentOwnerPostback_(ev.postback.data);
+        if (ar) reply_(ev.replyToken, ar.text, ar.extra);
+      });
+      return;
+    }
     var pb = parsePostback_(ev.postback && ev.postback.data);
     if (!ACTION_LABELS[pb.act] || !pb.task) {
-      logRow('WARN', 'doPost', 'Bad postback data: ' + truncate_(ev.postback && ev.postback.data, 200));
+      logRow_('WARN', 'doPost', 'Bad postback data: ' + truncate_(ev.postback && ev.postback.data, 200));
       return;
     }
     var prow = baseRow_(ev, ctx);
@@ -568,13 +594,22 @@ function handleEvent_(ev, ctx, out) {
         out.actions.push(function () {
           setConfig_('owner_user_id', src.userId);
           props_().deleteProperty('OWNER_SETUP_CODE');
-          logRow('INFO', 'doPost', 'Owner set by /owner command');
+          logRow_('INFO', 'doPost', 'Owner set by /owner command');
           reply_(ev.replyToken, 'ตั้งค่าเจ้าของเรียบร้อย');
         });
       } else {
         row.note = 'owner setup rejected';
-        logRow('WARN', 'doPost', 'Rejected /owner attempt');
+        logRow_('WARN', 'doPost', 'Rejected /owner attempt');
       }
+    } else if (isOwner && agentParse_(text)) { // Agent.gs
+      row.status = 'done'; // other Claude runs must not treat it as a question
+      row.processed_at = ctx.now;
+      row.note = 'agent';
+      out.actions.push(function () {
+        startLoading_(src.userId);
+        var cmd = agentCommand_(agentParse_(text));
+        reply_(ev.replyToken, cmd.text, cmd.extra);
+      });
     } else if (isOwner) {
       out.actions.push(function () {
         startLoading_(src.userId);
@@ -590,6 +625,8 @@ function handleEvent_(ev, ctx, out) {
 
 function doPost(e) {
   if (e && e.parameter && e.parameter.vault !== undefined) return vaultPost_(e); // Vault.gs
+  if (e && e.parameter && e.parameter.agent !== undefined) return agentPost_(e); // Agent.gs, the worker
+  if (e && e.parameter && e.parameter.room !== undefined) return agentRoomPost_(e); // Agent.gs, another person's agent
   try {
     var expected = prop_('WEBHOOK_KEY');
     var key = e && e.parameter ? e.parameter.key : undefined;
@@ -608,7 +645,7 @@ function doPost(e) {
       try {
         handleEvent_(ev, ctx, out);
       } catch (err) {
-        logRow('ERROR', 'doPost', 'event ' + ev.__id + ': ' + errMsg_(err));
+        logRow_('ERROR', 'doPost', 'event ' + ev.__id + ': ' + errMsg_(err));
         var r = baseRow_(ev, ctx);
         r.status = 'error';
         r.note = truncate_(redact_(errMsg_(err)), 300);
@@ -622,10 +659,10 @@ function doPost(e) {
     });
 
     out.actions.forEach(function (fn) {
-      try { fn(); } catch (err2) { logRow('ERROR', 'doPost', 'action: ' + errMsg_(err2)); }
+      try { fn(); } catch (err2) { logRow_('ERROR', 'doPost', 'action: ' + errMsg_(err2)); }
     });
   } catch (err) {
-    logRow('ERROR', 'doPost', errMsg_(err));
+    logRow_('ERROR', 'doPost', errMsg_(err));
   }
   return ok_();
 }
@@ -812,7 +849,7 @@ function instantAnswer_(question, qaState) {
         var ids = nearbyImages_(m, res.events);
         if (ids.length) images = imageMessages_(ids).msgs; // Qa.gs
       } catch (e) {
-        logRow('WARN', 'instantAnswer', 'images not attached: ' + truncate_(errMsg_(e), 150));
+        logRow_('WARN', 'instantAnswer', 'images not attached: ' + truncate_(errMsg_(e), 150));
       }
     } else {
       lines.push(m.snip);
@@ -895,6 +932,7 @@ function approvalMessage_(payload) {
 }
 
 function sendOutbox() {
+  agentTick_(); // Agent.gs
   try {
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(5000)) return;
@@ -910,7 +948,7 @@ function sendOutbox() {
       if (!owner) {
         var cache = CacheService.getScriptCache();
         if (!cache.get('warn:no-owner')) {
-          logRow('WARN', 'sendOutbox', pending.length + ' pending message(s) but owner_user_id is empty; send /owner <code> to the bot');
+          logRow_('WARN', 'sendOutbox', pending.length + ' pending message(s) but owner_user_id is empty; send /owner <code> to the bot');
           cache.put('warn:no-owner', '1', 3600);
         }
         return;
@@ -928,6 +966,7 @@ function sendOutbox() {
           var note = '';
           if (kind === 'text') batches = [textMessages_(row[3])];
           else if (kind === 'approval') batches = [[approvalMessage_(cellStr_(row[3]))]];
+          else if (kind === 'agent_question' || kind === 'agent_agreement') batches = [[agentOutboxMessage_(kind, cellStr_(row[3]))]]; // Agent.gs
           else if (kind === 'images') {
             var ib = imageBatches_(cellStr_(row[3])); // Qa.gs
             batches = ib.batches;
@@ -951,12 +990,12 @@ function sendOutbox() {
         r.sheet.getRange(r.firstRow + idx, 5, 1, 3).setValues([result]);
         if (result[0] === 'sent') sent++; else failed++;
       });
-      logRow(failed ? 'WARN' : 'INFO', 'sendOutbox', 'sent=' + sent + ' error=' + failed);
+      logRow_(failed ? 'WARN' : 'INFO', 'sendOutbox', 'sent=' + sent + ' error=' + failed);
     } finally {
       lock.releaseLock();
     }
   } catch (err) {
-    logRow('ERROR', 'sendOutbox', errMsg_(err));
+    logRow_('ERROR', 'sendOutbox', errMsg_(err));
   }
 }
 
@@ -993,11 +1032,11 @@ function cleanup() {
       });
       if (oldLogs.length) deleteSheetRows_(lg.sheet, oldLogs);
       var unshared = revokeExpiredShares_(); // Qa.gs
-      logRow('INFO', 'cleanup', 'retention_days=' + days + (days > 0 ? '' : ' (keep forever)') +
+      logRow_('INFO', 'cleanup', 'retention_days=' + days + (days > 0 ? '' : ' (keep forever)') +
         ' events_deleted=' + deleted + ' files_trashed=' + trashed + ' log_deleted=' + oldLogs.length +
         ' images_made_private=' + unshared);
     });
   } catch (err) {
-    logRow('ERROR', 'cleanup', errMsg_(err));
+    logRow_('ERROR', 'cleanup', errMsg_(err));
   }
 }

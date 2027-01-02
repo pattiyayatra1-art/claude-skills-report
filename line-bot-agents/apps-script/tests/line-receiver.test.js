@@ -52,7 +52,7 @@ const replies = (env) => env.mocks.fetch.calls.filter((c) => c.url.endsWith('/me
 test('setup creates tabs, headers, folders, keys, triggers and is idempotent', () => {
   const env = setupEnv();
   const { ss, props, script, drive } = env.mocks;
-  assert.deepEqual(Object.keys(ss.sheets).sort(), ['classroom', 'config', 'decisions', 'events', 'log', 'outbox']);
+  assert.deepEqual(Object.keys(ss.sheets).sort(), ['agent_facts', 'agent_items', 'agent_msgs', 'agent_rooms', 'classroom', 'config', 'decisions', 'events', 'log', 'outbox']);
   assert.deepEqual(ss.sheets.events.data[0].slice(0, 3), ['event_id', 'received_at', 'source_type']);
   assert.equal(ss.sheets.events.data[0].length, 14);
   assert.equal(ss.sheets.classroom.data[0].length, 11);
@@ -74,7 +74,7 @@ test('setup creates tabs, headers, folders, keys, triggers and is idempotent', (
   assert.equal(script.triggers.length, 2);
   assert.equal(drive.root.length, 1);
   assert.equal(props.store.WEBHOOK_KEY, key);
-  assert.equal(ss.rows('config').length, 6);
+  assert.equal(ss.rows('config').length, 8);
 });
 
 test('setup reuses existing LINE Bot Hub folders found by name', () => {

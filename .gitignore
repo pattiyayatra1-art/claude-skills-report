@@ -2,3 +2,4 @@
 # deploy-time secrets for the setup page (never commit)
 line-bot-agents/apps-script/**/Local.gs
 line-bot-agents/apps-script/**/LocalVault.gs
+line-bot-agents/apps-script/**/LocalAgent.gs

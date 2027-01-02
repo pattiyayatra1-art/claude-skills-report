@@ -58,7 +58,7 @@ function vaultGet_(e) {
     if (!f) return vaultText_('{"error":"no_state"}');
     return vaultText_(f.getBlob().getDataAsString());
   } catch (err) {
-    logRow('WARN', 'vault', 'get failed: ' + truncate_(errMsg_(err), 200));
+    logRow_('WARN', 'vault', 'get failed: ' + truncate_(errMsg_(err), 200));
     return vaultText_('{"error":"read_failed"}');
   }
 }
@@ -71,10 +71,10 @@ function vaultPost_(e) {
     var f = vaultFile_();
     if (!f) return vaultText_('{"error":"no_state"}');
     f.setContent(body);
-    logRow('INFO', 'vault', 'Teams session updated (' + body.length + ' bytes)');
+    logRow_('INFO', 'vault', 'Teams session updated (' + body.length + ' bytes)');
     return vaultText_('{"ok":true}');
   } catch (err) {
-    logRow('WARN', 'vault', 'put failed: ' + truncate_(errMsg_(err), 200));
+    logRow_('WARN', 'vault', 'put failed: ' + truncate_(errMsg_(err), 200));
     return vaultText_('{"error":"write_failed"}');
   }
 }

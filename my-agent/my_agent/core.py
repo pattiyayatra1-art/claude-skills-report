@@ -32,18 +32,29 @@ def parse_draft(d) -> dict:
     return a | {"hash": d["hash"]}
 
 
-def think(store: Store, conv: dict, draft=None) -> dict:
+KANA = re.compile(r"[\u3040-\u30ff]")
+
+
+def compose(profile: dict, peer: str, role: str, facts: list[str], brief: str, history: list[dict],
+            draft=None, who=None) -> dict:
     """Ask the outward brain, then pass everything it wants to send through the guard."""
-    profile, peer = store.profile(), store.peer(conv["peer"])
-    facts, history = store.shared_facts(peer["level"]), store.msgs(conv["ctx"])
-    out = brain.outward(profile, conv["peer"], conv["role"], facts, conv["brief"], history, draft)
-    allowed = "\n".join([*facts, conv["brief"], *(m["text"] for m in history if m["who"] == "them")])
+    out = brain.outward(profile, peer, role, facts, brief, history, draft, who)
+    seen = brief + "".join(m["text"] for m in history) + "".join(facts)
+    if KANA.search(out["reply"] + "".join(out["terms"])) and not KANA.search(seen):  # a stray Japanese letter in Thai
+        out = brain.outward(profile, peer, role, facts, brief, history, draft, who)
+    allowed = "\n".join([*facts, brief, *(m["text"] for m in history if m["who"] == "them")])
     try:
         for s in (out["reply"], out["title"], *out["terms"]):
             guard.check(s, profile["never_reveal"], allowed)
     except guard.Blocked as e:
         out = {"reply": HOLD, "action": "ask_owner", "title": "", "terms": [],
-               "question": f"ข้อความขาออกถูกบล็อก: {e} ต้องการให้ตอบอีกฝ่ายว่าอย่างไร"}
+               "question": f"ข้อความขาออกถูกบล็อก: {e} ต้องการให้ตอบอีกฝ่ายว่าอย่างไร", "blocked": True}
+    return out
+
+
+def think(store: Store, conv: dict, draft=None) -> dict:
+    out = compose(store.profile(), conv["peer"], conv["role"], store.shared_facts(store.peer(conv["peer"])["level"]),
+                  conv["brief"], store.msgs(conv["ctx"]), draft)
     if out["action"] == "ask_owner":
         store.ask_owner(conv["ctx"], out["question"] or out["reply"])
     return out

@@ -276,7 +276,7 @@ function load(relFile, opts) {
   // Apps Script loads every file of a project, so do the same (main file first, then its siblings).
   const dir = path.dirname(relFile);
   const siblings = fs.readdirSync(path.join(__dirname, '..', dir)).filter((f) => f.endsWith('.gs'))
-    .map((f) => path.join(dir, f)).filter((f) => f !== relFile && !/Local(Vault)?\.gs$/.test(f));
+    .map((f) => path.join(dir, f)).filter((f) => f !== relFile && !/Local(Vault|Agent)?\.gs$/.test(f));
   const files = [relFile];
   siblings.concat(opts.extraFiles || []).forEach((f) => { if (!files.includes(f)) files.push(f); });
   for (const rel of files) {

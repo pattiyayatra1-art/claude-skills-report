@@ -7,6 +7,8 @@ Free-tier Google Apps Script code for the LINE OA bot. The data contract is `../
 | Path | Runs in | Purpose |
 |---|---|---|
 | `line-receiver/Code.gs`, `appsscript.json` | Personal Gmail. The script is bound to the Sheet "LINE Bot Hub" (open the Sheet, then Extensions > Apps Script) | LINE webhook (`doPost`), outbox sender, cleanup |
+| `line-receiver/Agent.gs`, `AgentPage.gs` | Same project | my-agent: rooms the owner opens from LINE, the link page for the other person, the worker's door. Off without `LocalAgent.gs` (`var AGENT_LOCAL = { key: '<32+ random chars>' };`) |
+| `tests/devserver.js` | Node 18+ | The receiver on this machine with mocks, for trying my-agent end to end |
 | `classroom-fetcher/Code.gs`, `appsscript.json` | University account, as a standalone script | Copies Classroom coursework and announcements into the `classroom` tab |
 | `tests/` | Node 18+ | Mocks of the Apps Script services, plus unit tests |
 
@@ -67,6 +69,7 @@ No npm packages are needed. The `.gs` files are loaded into a `vm` context toget
 ## Caveats and quotas
 
 - **No signature check.** Apps Script cannot read request headers, so `X-Line-Signature` cannot be verified. The secret `?key=` in the webhook URL protects the endpoint instead. Keep that URL private.
+- **Public functions.** Anyone who has an HtmlService page open can call every top-level function whose name does not end in `_`. Since the room page is public, give new functions a trailing `_` unless a page, a trigger or the editor must call them. A test checks the list.
 - **Webhook speed.** LINE expects a fast 200. Downloading images and looking up names makes some requests slower. Duplicate deliveries are deduped, but turn webhook redelivery on in LINE Developers.
 - **LINE quotas.** The free LINE OA plan has a monthly push-message quota. Reply messages are free. Once the quota is used up, pushes fail with HTTP 429 and the rows are marked `error`; failed rows are not retried automatically.
 - **Apps Script quotas (consumer accounts).** Triggers have a total runtime limit of 90 min per day. URL Fetch allows 20,000 calls per day. A run is limited to 6 min. `sendOutbox` every minute uses a large share of the trigger runtime. If the quota becomes a problem, change it to `everyMinutes(5)`.

@@ -10,7 +10,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import brain, core, guard, wire
+from . import brain, core, guard, hub, wire
 from .store import LEVELS, Store
 
 
@@ -181,17 +181,41 @@ def cmd_answer(s, a):
 def cmd_decide(s, a):
     x = core.owner_decide(s, a.id, a.code, "approved" if a.cmd == "approve" else "rejected")
     try:
-        x = asyncio.run(wire.sync(s, x))
+        x = tell_peer(s, x)
     except Exception as e:
         print(f"บันทึกการตัดสินใจแล้ว แต่ยังแจ้งอีกฝ่ายไม่ได้ ({e}) อีกฝ่ายจะเห็นเมื่อ sync")
     show_agreement(x)
+
+
+def tell_peer(s, x):
+    peer = s.peer(x["peer"])
+    return hub.decide(s, x) if peer and hub.is_link(peer["url"]) else asyncio.run(wire.sync(s, x))
+
+
+def cmd_join(s, a):
+    ready(s)
+    x = hub.join(s, a.link, a.brief)
+    if x:
+        show_agreement(x)
+
+
+def cmd_hub(s, a):
+    url, key = hub.settings(key_file=a.key_file)
+    if a.action == "push-profile":
+        ready(s)
+        print(f"ส่งข้อมูลขึ้นระบบกลางแล้ว เพิ่ม {hub.push_profile(url, key, s.profile())} ข้อ")
+        return
+    os.environ["TZ"] = "Asia/Bangkok"  # cloud machines run on UTC; "tomorrow" must mean the owner's tomorrow
+    if hasattr(time, "tzset"):
+        time.tzset()
+    print(json.dumps(hub.work(url, key, a.linger, [e for e in [account_email()] if e]), ensure_ascii=False))
 
 
 def cmd_sync(s, a):
     for x in s.agreements():
         if core.state(x) in ("รอคุณอนุมัติ", "รออีกฝ่ายอนุมัติ"):
             try:
-                x = asyncio.run(wire.sync(s, x))
+                x = tell_peer(s, x)
             except Exception as e:
                 print(f"{x['id']}: ติดต่ออีกฝ่ายไม่ได้ ({e})")
             show_agreement(x)
@@ -284,11 +308,14 @@ def main(argv=None):
     c("sync", cmd_sync, "ถามผลอนุมัติจากอีกฝ่าย")
     c("advise", cmd_advise, "ให้ Claude เทียบข้อตกลงกับข้อมูลทั้งหมดของคุณ", ("id", {}))
     c("log", cmd_log, "อ่านบทสนทนา", ("ctx", {}))
+    c("join", cmd_join, "ให้ agent ของคุณคุยในห้องที่คนอื่นส่งลิงก์มา", ("link", {}), ("--brief", {"default": ""}))
+    c("hub", cmd_hub, "ทำงานหลังบ้านให้ LINE Bot Hub", ("action", {"choices": ("work", "push-profile")}),
+      ("--key-file", {}), ("--linger", {"type": int, "default": 240}))
     c("demo", cmd_demo, "ลองดู agent สองตัวคุยกัน (คนสมมติ)")
     a = ap.parse_args(argv)
     try:
         a.fn(Store(), a)
-    except (ValueError, brain.BrainError, OSError) as e:
+    except (ValueError, brain.BrainError, hub.HubError, core.Refused, OSError) as e:
         sys.exit(f"ผิดพลาด: {e}")
 
 
