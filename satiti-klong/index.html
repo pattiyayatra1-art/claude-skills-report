@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>สถิติคล่อง</title>
+<meta name="claude:search" content="โปรแกรมวิเคราะห์สถิติภาษาไทยบนเว็บ เปิดไฟล์ .sav Excel CSV วิเคราะห์แบบสอบถาม t-test ANOVA ไคสแควร์ สหสัมพันธ์ ถดถอย Cronbach's alpha วิเคราะห์องค์ประกอบ แปลผลและส่งออก Word">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="วิเคราะห์สถิติสำหรับแบบสอบถามและงานวิจัย ใช้ฟรีในเบราว์เซอร์ ข้อมูลไม่ออกจากเครื่อง">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>สถิติคล่อง</h1>
+  <nav id="menus" aria-label="คำสั่ง"></nav>
+  <div class="acts">
+    <button id="wizard" type="button">ช่วยเลือกสถิติ</button>
+    <button id="undo" type="button" class="ic" aria-label="เลิกทำ" title="เลิกทำ (Ctrl+Z)"></button>
+    <button id="redo" type="button" class="ic" aria-label="ทำซ้ำ" title="ทำซ้ำ (Ctrl+Y)"></button>
+  </div>
+</header>
+<div class="bar">
+  <div role="tablist" aria-label="มุมมอง" id="tabs"></div>
+  <div class="file"><button id="dsname" type="button" title="เปลี่ยนชื่อชุดข้อมูล"></button><span id="dsinfo"></span></div>
+</div>
+<div id="strip"></div>
+<main id="main">
+  <section id="p-data" role="tabpanel" aria-labelledby="t-data"><div id="grid"></div></section>
+  <section id="p-vars" role="tabpanel" aria-labelledby="t-vars" hidden></section>
+  <section id="p-out" role="tabpanel" aria-labelledby="t-out" hidden></section>
+</main>
+<div id="tip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="file" type="file" accept=".sav,.zsav,.xlsx,.csv,.tsv,.txt,.json" hidden aria-label="เปิดไฟล์ข้อมูล">
+<noscript>ต้องเปิดใช้ JavaScript จึงจะใช้โปรแกรมนี้ได้</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

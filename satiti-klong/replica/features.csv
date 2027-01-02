@@ -1,0 +1,45 @@
+feature,area,priority,original,clone,notes
+Open .sav files,files,must,yes,yes,including compressed and zsav
+Open Excel and CSV,files,must,yes,yes,.xls not supported
+Save .sav Excel CSV,files,must,yes,yes,
+Open .por and encrypted files,files,could,yes,no,
+Merge files and restructure,data,should,yes,no,
+Edit paste and undo in the data grid,data,must,yes,yes,
+Variable properties,data,must,yes,yes,name label type decimals values missing measure
+Select cases,data,must,yes,yes,by condition
+Sort cases,data,should,yes,yes,
+Split file,data,should,yes,no,
+Weight cases,data,should,yes,no,
+Compute variable,transform,must,yes,partial,common functions only
+Recode,transform,must,yes,yes,
+Automatic recode of text,transform,should,yes,yes,recognises Thai rating words
+Dummy variables,transform,should,yes,yes,
+Frequencies,analyze,must,yes,yes,
+Descriptives and Explore,analyze,must,yes,yes,with normality tests
+Crosstabs and chi-square,analyze,must,yes,yes,with Fisher exact for 2x2
+Multiple response,analyze,should,yes,yes,
+T tests,analyze,must,yes,yes,
+One-way ANOVA with post hoc,analyze,must,yes,yes,
+Factorial ANOVA and ANCOVA,analyze,should,yes,partial,fixed effects only
+Repeated measures ANOVA,analyze,should,yes,partial,one within factor
+MANOVA and mixed models,analyze,could,yes,no,
+Correlation and partial correlation,analyze,must,yes,yes,
+Linear regression,analyze,must,yes,yes,enter stepwise backward
+Logistic regression,analyze,should,yes,partial,binary enter only
+Nonparametric tests,analyze,must,yes,yes,
+Reliability,analyze,must,yes,yes,alpha
+Factor analysis,analyze,must,yes,partial,varimax only
+Cluster and discriminant,analyze,could,yes,no,
+Survival and time series,analyze,could,yes,no,
+Basic charts,graphs,must,yes,yes,histogram bar scatter box
+Chart builder,graphs,should,yes,no,
+Output viewer with outline,output,must,yes,yes,
+Export to Word and Excel,output,must,yes,yes,
+Export to PDF,output,should,yes,no,
+Syntax,automation,should,yes,no,
+R and Python extensions,automation,could,yes,skip,needs a local runtime
+IBM name icons and help text,brand,could,yes,skip,owned by IBM
+Thai plain-language interpretation,output,should,no,yes,added
+Likert summary table with level wording,analyze,must,no,yes,added
+Sample size calculator,plan,should,no,yes,added
+Choose-a-test helper,plan,should,no,yes,added

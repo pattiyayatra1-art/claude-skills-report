@@ -127,3 +127,7 @@ skills/research-report-writer/
 ## เกมกระด้งปู๊ด
 
 เกมมือถือเล่นกับเพื่อน 1–4 คน อยู่ใน [`kradong-poot/`](kradong-poot/README.md) เล่นได้ที่ https://pattiyayatra1-art.github.io/claude-skills-report/kradong-poot/
+
+## แอปในชุดนี้
+
+[`satiti-klong/`](satiti-klong/) สถิติคล่อง: โปรแกรมวิเคราะห์สถิติภาษาไทยที่เปิดในเบราว์เซอร์ อ่านไฟล์ .sav, Excel และ CSV
