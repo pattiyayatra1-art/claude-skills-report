@@ -17,9 +17,11 @@ export function tableHtml(b, paste) {
 const plain = b => layout(b).G.map(r => [...r].map(o => (!o || o.of ? '' : String(o.t))));
 export const tableTsv = b => [b.title, ...plain(b).map(r => r.join('\t')), ...b.notes].join('\n');
 export async function copyBlock(b) {
-  const text = b.type === 'table' ? tableTsv(b) : b.text;
-  if (b.type === 'table' && window.ClipboardItem && navigator.clipboard?.write) try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([`<p>${esc(b.title)}</p>${tableHtml(b, 1)}${b.notes.map(n => `<p>${esc(n)}</p>`).join('')}`], { type: 'text/html' }) })]); return; } catch { /* บางเบราว์เซอร์คัดลอกได้เฉพาะข้อความ */ }
-  await navigator.clipboard.writeText(text);
+  const tb = b.type === 'table', text = tb ? tableTsv(b) : b.text, html = tb && `<p>${esc(b.title)}</p>${tableHtml(b, 1)}${b.notes.map(n => `<p>${esc(n)}</p>`).join('')}`;
+  // ในกรอบที่ปิด Clipboard API (เช่น artifact) ใช้คำสั่งคัดลอกแบบเดิม ซึ่งส่งได้ทั้งข้อความและตาราง
+  const old = () => { const was = document.activeElement, t = document.createElement('textarea'), on = e => { e.preventDefault(); e.stopImmediatePropagation(); e.clipboardData.setData('text/plain', text); if (html) e.clipboardData.setData('text/html', html); }; t.value = text; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(t); t.select(); window.addEventListener('copy', on, true); let ok = false; try { ok = document.execCommand('copy'); } finally { window.removeEventListener('copy', on, true); t.remove(); was?.focus?.({ preventScroll: true }); } if (!ok) throw new Error('copy'); };
+  if (!navigator.clipboard?.write || !window.ClipboardItem) return old();
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), ...(html ? { 'text/html': new Blob([html], { type: 'text/html' }) } : {}) })]); } catch { old(); }
 }
 const num = s => { const t = String(s).replace(/−/g, '-').replace(/,/g, ''); return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? +t : s; };
 export function outputsXlsx(outs) { const used = new Set(); return writeXlsx(outs.map((o, i) => { let name = `${i + 1} ${o.title}`.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28); while (used.has(name)) name += '_'; used.add(name); return { name, table: [[o.title], ...o.blocks.flatMap(b => (b.type === 'table' ? [[], [b.title], ...plain(b).map(r => r.map(num)), ...b.notes.map(n => [n])] : b.type === 'text' ? [[], ...b.text.split('\n').map(t => [t])] : []))] }; })); }
